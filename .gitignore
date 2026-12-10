@@ -8,3 +8,4 @@ dist/
 .obsidian/workspace*.json
 *.tsbuildinfo
 .obsidian/appearance.json
+server/data/

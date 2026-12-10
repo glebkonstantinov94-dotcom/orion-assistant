@@ -49,6 +49,7 @@ export function TopBar({
   total,
   current,
   right,
+  danger = true,
 }: {
   kicker: string;
   title: string;
@@ -58,6 +59,7 @@ export function TopBar({
   total?: number;
   current?: number;
   right?: ReactNode;
+  danger?: boolean;
 }) {
   return (
     <div className="top">
@@ -71,7 +73,7 @@ export function TopBar({
         {right}
         {timer && (
           <div className="timerbox">
-            <div className={`timer${timer.startsWith("00:0") ? " timer--danger" : ""}`}>{timer}</div>
+            <div className={`timer${danger && timer.startsWith("00:0") ? " timer--danger" : ""}`}>{timer}</div>
             {timerLabel && <div className="timer-label">{timerLabel}</div>}
           </div>
         )}

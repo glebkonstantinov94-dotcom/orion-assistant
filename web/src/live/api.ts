@@ -1,0 +1,118 @@
+export type Role = "team" | "admin" | "demo";
+
+export type Team = {
+  id: number;
+  name: string;
+  score: number;
+  stageScore: number;
+  active: boolean;
+};
+
+export type CardField = {
+  label: string;
+  value: string;
+  error?: string;
+  correct?: string;
+  explain?: string;
+};
+
+export type Card = {
+  id: string;
+  no: string;
+  type: "text" | "photo";
+  difficulty: number;
+  person: { name: string; first: string; years: string };
+  role: string;
+  portrait: string;
+  fields: CardField[];
+  hint1: string;
+  hint2: string;
+  answerMode: "field" | "photo";
+  options?: { id: string; label: string }[];
+  portraitReveal?: string | null;
+  reveal?: string;
+  answer?: unknown;
+};
+
+export type GameState = {
+  phase: "waiting" | "card" | "paused" | "reveal" | "results";
+  stage: number;
+  stageTitle: string;
+  cardsCount: number;
+  currentCardIndex: number;
+  card: Card;
+  timer: { running: boolean; duration: number; remaining: number };
+  teams: Team[];
+  openToAll: boolean;
+  currentTeamId: number | null;
+  myTeam?: Team | null;
+  myAnswer?: { score: number; status: string; fieldId: string | null; text: string } | null;
+  answers?: { teamId: number; score: number; fieldId: string | null; text: string; status: string }[];
+  voice?: { file: string; at: number } | null;
+  version: number;
+};
+
+const TOKEN_KEY = "orion.token";
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY) || "";
+export const setToken = (token: string) => localStorage.setItem(TOKEN_KEY, token);
+export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+export function currentRole(): Role | null {
+  const p = window.location.pathname;
+  if (p.startsWith("/team")) return "team";
+  if (p.startsWith("/admin")) return "admin";
+  if (p.startsWith("/demo")) return "demo";
+  return null;
+}
+
+async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  if (res.status === 401) {
+    clearToken();
+    throw new Error("Нужен вход");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Ошибка ${res.status}`);
+  return data as T;
+}
+
+export async function login(role: Role, code: string, pin: string) {
+  const data = await request<{ token: string; role: Role }>("/api/login", {
+    method: "POST",
+    body: JSON.stringify({ role, code, pin }),
+  });
+  setToken(data.token);
+  return data;
+}
+
+export function fetchState() {
+  return request<GameState>("/api/state");
+}
+
+export function submitAnswer(cardId: string, fieldId: string, text: string) {
+  return request<{ score: number; status: string }>("/api/answer", {
+    method: "POST",
+    body: JSON.stringify({ cardId, fieldId, text }),
+  });
+}
+
+export function adminAction(action: string, payload: Record<string, unknown> = {}) {
+  return request<{ ok: boolean; state: GameState }>("/api/admin/action", {
+    method: "POST",
+    body: JSON.stringify({ action, ...payload }),
+  });
+}
+
+export const fmt = (seconds: number) => {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+};
