@@ -1,6 +1,11 @@
 # 07 · Озвучка первого этапа
 
-**Голос:** `ru_RU-ruslan-medium.onnx` (Piper).
+> **Черновик.** Это техническая озвучка Piper Ruslan для проверки механики.
+> Она **не утверждена**. Утверждённый голос — Edge TTS Dmitry.
+> Отдельная папка для прослушивания и утверждения: `voiceover/`.
+> В приложение финальный голос попадёт только после утверждения.
+
+**Голос:** `ru_RU-ruslan-medium.onnx` (Piper, черновик).
 **Файлы:** `server/public/voice/stage1/`.
 **Манифест:** `server/public/voice/stage1/manifest.json`.
 **Генератор:** `scripts/generate_stage1_voice.py`.

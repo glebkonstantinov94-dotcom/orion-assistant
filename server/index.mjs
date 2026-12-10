@@ -32,7 +32,7 @@ const state = {
   },
   voice: null,
   voiceQueue: [],
-  autoVoice: true,
+  autoVoice: false,
   music: {
     track: "ambience.mp3",
     playing: false,
@@ -296,7 +296,7 @@ const resetGame = () => {
   };
   state.voice = null;
   state.voiceQueue = [];
-  state.autoVoice = true;
+  state.autoVoice = false;
   state.music.playing = false;
   state.answers = {};
   for (const t of state.teams) {

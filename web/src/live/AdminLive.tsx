@@ -153,8 +153,12 @@ export function AdminLive() {
 
           <Panel className="live-admin-voice">
             <div className="admin-panel-head">
-              <div className="label">ОЗВУЧКА · PIPER</div>
+              <div className="label">ОЗВУЧКА · ЧЕРНОВОЙ PIPER</div>
               <span className="label">{state.autoVoice ? "АВТО" : "РУЧНО"}</span>
+            </div>
+            <div className="live-admin-note">
+              Голос не утверждён. Финальная озвучка — в папке <b>voiceover/</b>
+              (Edge TTS Dmitry). Piper здесь — только для проверки механики.
             </div>
             <div className="admin-controls admin-controls--tight">
               <Btn className="btn--sm" onClick={() => act("intro")}>
