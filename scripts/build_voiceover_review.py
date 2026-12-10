@@ -177,7 +177,7 @@ audio{{width:100%;filter:invert(.92) hue-rotate(180deg)}} .missing{{color:var(--
 <div class="card"><b>Edge TTS Dmitry — утверждённый</b>{audio_tag('audio/dmitry/s_1_00.wav')}</div>
 <div class="card"><b>Piper Ruslan — черновик</b>{audio_tag('audio/piper-ruslan/s_1_00.mp3')}</div>
 </div>
-<h2>5 вариантов голоса</h2>
+<h2>6 кандидатов голоса</h2>
 <p>Открой <a href="samples/index.html" style="color:var(--cyan)">samples/index.html</a>, чтобы сравнить Дмитрия, Айдара, Евгения и Айдар-низкий.</p>
 {''.join(sections)}
 </div></body></html>"""
@@ -202,7 +202,7 @@ readme = f"""# Озвучка Ориона · отдельная папка
 - `script/voiceover.md` — то же человекочитаемо.
 - `audio/dmitry/` — существующие WAV Edge TTS Dmitry.
 - `audio/piper-ruslan/` — черновые MP3 Piper для сравнения.
-- `samples/` — 5 вариантов голоса.
+- `samples/` — 6 кандидатов голоса.
 - `manifest.json` — сводка и список недостающих реплик.
 
 ## Что нужно решить

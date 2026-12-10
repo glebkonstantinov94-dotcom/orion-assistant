@@ -1,60 +1,149 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Орион · выбор голоса</title>
 <style>
-:root{--bg:#05070e;--panel:#0c1524;--line:#26344d;--gold:#e8b85c;--cyan:#7ad8e8;--text:#eef3fb;--muted:#9aa8bf}
-*{box-sizing:border-box} body{margin:0;background:radial-gradient(900px 600px at 70% 0%,#0c1b2f,#05070e 60%);color:var(--text);font:16px/1.5 "Noto Sans",Arial,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:40px 24px 100px}
-h1{font:700 38px/1.1 Montserrat,Arial;margin:0 0 8px} p{color:var(--muted);margin:8px 0}
+:root{--bg:#05070e;--panel:#0c1524;--line:#26344d;--gold:#e8b85c;--cyan:#7ad8e8;--text:#eef3fb;--muted:#9aa8bf;--green:#6fd39a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 600px at 70% 0%,#0c1b2f,#05070e 60%);color:var(--text);font:16px/1.5 "Noto Sans",Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 110px}
+h1{font:700 38px/1.1 Montserrat,Arial;margin:0 0 8px}
+p{color:var(--muted);margin:8px 0}
 .note{border-left:3px solid var(--gold);background:rgba(232,184,92,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;color:#d9e2f0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px} @media(max-width:800px){.grid{grid-template-columns:1fr}}
+.target{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.target div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.target b{color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
 .card{background:linear-gradient(180deg,rgba(13,24,42,.95),rgba(7,14,27,.9));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .card.active{border-color:var(--gold);box-shadow:0 0 30px rgba(232,184,92,.12)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.name{font:700 20px Montserrat,Arial} .sub{font-size:13px;color:var(--muted);margin-top:4px}
-.tag{font:600 10px "Noto Sans Mono",monospace;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(122,216,232,.3);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.name{font:700 20px Montserrat,Arial}
+.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.metrics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:600 10px "Noto Sans Mono",monospace;color:var(--cyan);border:1px solid rgba(122,216,232,.25);border-radius:999px;padding:3px 7px;white-space:nowrap}
+.chip.gold{color:var(--gold);border-color:rgba(232,184,92,.3)}
 audio{width:100%;margin-top:14px;filter:invert(.92) hue-rotate(180deg)}
-label.pick{display:flex;align-items:center;gap:10px;margin-top:12px;color:#d9e2f0;font-size:14px;cursor:pointer}
-input[type=radio]{accent-color:var(--gold);width:18px;height:18px}
-.footer{position:sticky;bottom:0;background:rgba(5,7,14,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:14px 24px;margin-top:30px}
-.footer .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-#choice{font:700 18px Montserrat,Arial;color:var(--gold)}
-</style></head><body><div class="wrap">
-<h1>Выбор голоса Ориона</h1>
-<p>Одна и та же фраза. 01 — Edge TTS Дмитрий (базовый ориентир). 02–05 — новые варианты Piper: Денис и Дмитрий, обычный и низкий.</p>
-<div class="note">Слушай в наушниках или на колонке. Оцени: разборчивость, темп, окончания, ударения, «хочется ли слушать 30 минут».</div>
-<div class="grid">
-<div class="card active">
-  <div class="top"><div><div class="name">01 · Дмитрий</div><div class="sub">Edge TTS · базовый ориентир, 3,5/5</div></div><div class="tag">EDGE</div></div>
-  <audio controls preload="none" src="01_dmitry/sample.mp3"></audio>
-  <label class="pick"><input type="radio" name="voice" value="01_dmitry" checked> выбрать этот голос</label>
+.rate{display:flex;align-items:center;gap:6px;margin-top:12px}
+.rate span{font-size:12px;color:var(--muted);margin-right:4px}
+.rate button{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);font:700 12px "Noto Sans Mono",monospace;cursor:pointer}
+.rate button:hover{border-color:var(--gold);color:var(--gold)}
+.rate button.on{background:rgba(232,184,92,.18);border-color:var(--gold);color:var(--gold)}
+.footer{position:sticky;bottom:0;background:rgba(5,7,14,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:14px 24px;margin-top:30px}
+.footer .inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#summary{font:700 16px Montserrat,Arial;color:var(--gold)}
+.btn{background:linear-gradient(180deg,rgba(232,184,92,.24),rgba(232,184,92,.08));border:1px solid var(--gold);color:#fff;border-radius:10px;padding:10px 18px;font:600 13px Montserrat,Arial;letter-spacing:.08em;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Выбор голоса Ориона · кандидаты</h1>
+  <p>Одна и та же фраза. 01 — Edge TTS Дмитрий без обработки (твоя оценка 3,5/5). 02–06 — обработанные кандидаты под целевые параметры.</p>
+
+  <div class="note">
+    <b>Цель:</b> F0 105–115 Гц · грудной резонанс 150–250 Гц · дикторская форманта 2800–3500 Гц ·
+    интонация 6–9 полутонов · HNR 22–28 дБ · темп 115–130 слов/мин · jitter 0,15–0,4%.
+    У синтетических голосов HNR и jitter пока хуже целевых — это ограничение моделей, а не обработки.
+  </div>
+
+  <div class="target">
+    <div><b>01 Edge Дмитрий</b><br>F0 102 Гц · 95 слов/мин · база 3,5/5</div>
+    <div><b>02 Denis Bass</b><br>F0 117 Гц · 120 слов/мин · грудной, плотный</div>
+    <div><b>03 Ruslan Host</b><br>F0 114 Гц · 120 слов/мин · ярче, дикторский</div>
+    <div><b>04 Edge Host</b><br>F0 109 Гц · 120 слов/мин · баланс</div>
+    <div><b>05 Aidar-Low Host</b><br>F0 112 Гц · 120 слов/мин · чище, лучший HNR</div>
+    <div><b>06 Denis Bright</b><br>F0 124 Гц · 116 слов/мин · светлее</div>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="card active" data-id="01_dmitry">
+      <div class="top"><div><div class="name">01 · Edge Дмитрий</div><div class="sub">базовый ориентир, без обработки</div></div><div class="chip gold">BASE</div></div>
+      <div class="metrics"><span class="chip">F0 102</span><span class="chip">95 wpm</span><span class="chip">3,5/5</span></div>
+      <audio controls preload="none" src="01_dmitry/sample.mp3"></audio>
+      <div class="rate" data-id="01_dmitry"><span>Оценка:</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+
+    <div class="card" data-id="02_denis_bass">
+      <div class="top"><div><div class="name">02 · Denis Bass</div><div class="sub">Piper · понижен, грудной, плотный</div></div><div class="chip">PIPER</div></div>
+      <div class="metrics"><span class="chip">F0 117</span><span class="chip">120 wpm</span><span class="chip">chest -5.3 dB</span></div>
+      <audio controls preload="none" src="02_denis_bass/sample.mp3"></audio>
+      <div class="rate" data-id="02_denis_bass"><span>Оценка:</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+
+    <div class="card" data-id="03_ruslan_host">
+      <div class="top"><div><div class="name">03 · Ruslan Host</div><div class="sub">Piper · ярче, дикторская подача</div></div><div class="chip">PIPER</div></div>
+      <div class="metrics"><span class="chip">F0 114</span><span class="chip">120 wpm</span><span class="chip">presence -16 dB</span></div>
+      <audio controls preload="none" src="03_ruslan_host/sample.mp3"></audio>
+      <div class="rate" data-id="03_ruslan_host"><span>Оценка:</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+
+    <div class="card" data-id="04_edge_host">
+      <div class="top"><div><div class="name">04 · Edge Host</div><div class="sub">Edge · поднят до 109 Гц, ровный баланс</div></div><div class="chip">EDGE</div></div>
+      <div class="metrics"><span class="chip">F0 109</span><span class="chip">120 wpm</span><span class="chip">presence -19 dB</span></div>
+      <audio controls preload="none" src="04_edge_host/sample.mp3"></audio>
+      <div class="rate" data-id="04_edge_host"><span>Оценка:</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+
+    <div class="card" data-id="05_aidar_low_host">
+      <div class="top"><div><div class="name">05 · Aidar-Low Host</div><div class="sub">Silero · чище, лучший HNR</div></div><div class="chip">SILERO</div></div>
+      <div class="metrics"><span class="chip">F0 112</span><span class="chip">120 wpm</span><span class="chip">HNR 11 dB</span></div>
+      <audio controls preload="none" src="05_aidar_low_host/sample.mp3"></audio>
+      <div class="rate" data-id="05_aidar_low_host"><span>Оценка:</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+
+    <div class="card" data-id="06_denis_bright">
+      <div class="top"><div><div class="name">06 · Denis Bright</div><div class="sub">Piper · светлее, больше присутствия</div></div><div class="chip">PIPER</div></div>
+      <div class="metrics"><span class="chip">F0 124</span><span class="chip">116 wpm</span><span class="chip">presence -25 dB</span></div>
+      <audio controls preload="none" src="06_denis_bright/sample.mp3"></audio>
+      <div class="rate" data-id="06_denis_bright"><span>Оценка:</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+    </div>
+  </div>
 </div>
-<div class="card">
-  <div class="top"><div><div class="name">02 · Денис</div><div class="sub">Piper · ровный, спокойный ведущий</div></div><div class="tag">PIPER</div></div>
-  <audio controls preload="none" src="02_denis/sample.mp3"></audio>
-  <label class="pick"><input type="radio" name="voice" value="02_denis"> выбрать этот голос</label>
-</div>
-<div class="card">
-  <div class="top"><div><div class="name">03 · Дмитрий</div><div class="sub">Piper · ниже, увереннее</div></div><div class="tag">PIPER</div></div>
-  <audio controls preload="none" src="03_dmitri/sample.mp3"></audio>
-  <label class="pick"><input type="radio" name="voice" value="03_dmitri"> выбрать этот голос</label>
-</div>
-<div class="card">
-  <div class="top"><div><div class="name">04 · Денис-низкий</div><div class="sub">Piper · медленнее, глубже, «документальный»</div></div><div class="tag">PIPER</div></div>
-  <audio controls preload="none" src="04_denis_deep/sample.mp3"></audio>
-  <label class="pick"><input type="radio" name="voice" value="04_denis_deep"> выбрать этот голос</label>
-</div>
-<div class="card">
-  <div class="top"><div><div class="name">05 · Дмитрий-низкий</div><div class="sub">Piper · медленнее, глубже, «шоу-ведущий»</div></div><div class="tag">PIPER</div></div>
-  <audio controls preload="none" src="05_dmitri_deep/sample.mp3"></audio>
-  <label class="pick"><input type="radio" name="voice" value="05_dmitri_deep"> выбрать этот голос</label>
-</div>
-</div>
-<div class="footer"><div class="inner"><div>Выбрано: <span id="choice">01 · Дмитрий</span></div></div></div>
+
+<div class="footer"><div class="inner">
+  <div>Оценки: <span id="summary">пока нет</span></div>
+  <button class="btn" id="copy">Скопировать оценки</button>
+</div></div>
+
 <script>
-const out=document.getElementById('choice');
-document.querySelectorAll('input[name=voice]').forEach(r=>r.addEventListener('change',()=>{
-  const card=r.closest('.card'); out.textContent=card.querySelector('.name').textContent;
-  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active')); card.classList.add('active');
-}));
-</script></body></html>
+const KEY = 'orion-voice-ratings-v2';
+const ratings = JSON.parse(localStorage.getItem(KEY) || '{}');
+const summary = document.getElementById('summary');
+
+function render() {
+  document.querySelectorAll('.rate').forEach(block => {
+    const id = block.dataset.id;
+    block.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('on', Number(b.dataset.v) === ratings[id]);
+    });
+    const card = block.closest('.card');
+    card.classList.toggle('active', !!ratings[id]);
+  });
+  const entries = Object.keys(ratings).sort().map(k => `${k.slice(0,2)}:${ratings[k]}`);
+  summary.textContent = entries.length ? entries.join(' · ') : 'пока нет';
+}
+
+document.querySelectorAll('.rate button').forEach(b => {
+  b.addEventListener('click', () => {
+    const id = b.closest('.rate').dataset.id;
+    ratings[id] = Number(b.dataset.v);
+    localStorage.setItem(KEY, JSON.stringify(ratings));
+    render();
+  });
+});
+
+document.getElementById('copy').addEventListener('click', async () => {
+  const entries = Object.keys(ratings).sort().map(k => `${k}: ${ratings[k]}/5`).join('\n');
+  const text = `Оценки голосов Ориона:\n${entries || 'пока нет'}`;
+  try { await navigator.clipboard.writeText(text); } catch {}
+  const btn = document.getElementById('copy');
+  btn.textContent = 'Скопировано';
+  setTimeout(() => btn.textContent = 'Скопировать оценки', 1500);
+});
+
+render();
+</script>
+</body>
+</html>
