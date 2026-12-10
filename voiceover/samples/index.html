@@ -1,91 +1,60 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ЦАРЬ ГОРЫ 2.0 · выбор голоса Ориона</title>
+<title>Орион · выбор голоса</title>
 <style>
-  :root{--bg:#05070e;--panel:#0c1524;--line:#26344d;--gold:#e8b85c;--cyan:#7ad8e8;--text:#eef3fb;--muted:#9aa8bf}
-  *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(900px 600px at 70% 0%,#0c1b2f,#05070e 60%);color:var(--text);font:16px/1.5 "Noto Sans",Arial,sans-serif}
-  .wrap{max-width:1000px;margin:0 auto;padding:40px 24px 100px}
-  h1{font:700 38px/1.1 Montserrat,Arial;margin:0 0 8px;letter-spacing:-.02em}
-  h2{font:700 22px/1.2 Montserrat,Arial;margin:34px 0 12px;color:var(--gold)}
-  p{color:var(--muted);margin:8px 0}
-  .note{border-left:3px solid var(--gold);background:rgba(232,184,92,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;color:#d9e2f0}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-  @media(max-width:800px){.grid{grid-template-columns:1fr}}
-  .card{background:linear-gradient(180deg,rgba(13,24,42,.95),rgba(7,14,27,.9));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-  .card.active{border-color:var(--gold);box-shadow:0 0 30px rgba(232,184,92,.12)}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-  .name{font:700 20px Montserrat,Arial}
-  .sub{font-size:13px;color:var(--muted);margin-top:4px}
-  .tag{font:600 10px "Noto Sans Mono",monospace;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(122,216,232,.3);border-radius:999px;padding:4px 8px;white-space:nowrap}
-  audio{width:100%;margin-top:14px;filter:invert(.92) hue-rotate(180deg)}
-  label.pick{display:flex;align-items:center;gap:10px;margin-top:12px;color:#d9e2f0;font-size:14px;cursor:pointer}
-  input[type=radio]{accent-color:var(--gold);width:18px;height:18px}
-  .footer{position:sticky;bottom:0;background:rgba(5,7,14,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:14px 24px;margin-top:30px}
-  .footer .inner{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-  #choice{font:700 18px Montserrat,Arial;color:var(--gold)}
-  .btn{background:linear-gradient(180deg,rgba(232,184,92,.24),rgba(232,184,92,.08));border:1px solid var(--gold);color:#fff;border-radius:10px;padding:10px 18px;font:600 13px Montserrat,Arial;letter-spacing:.08em;cursor:pointer}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>Выбор голоса «Ориона»</h1>
-  <p>Направление 01 сохранено. К нему добавлены ещё три мужских варианта: ниже, мягче и «документальнее».</p>
-
-  <div class="note">
-    <b>Это синтетические голоса в шоу-манере, не клоны реальных людей.</b>
-    01 — Edge TTS, 02–04 — Silero TTS. ElevenLabs API с этого IP отдаёт
-    geo-restriction; если нужен именно он — потребуется VPN/прокси.
-  </div>
-
-  <h2>Варианты</h2>
-  <div class="grid" id="grid">
-    <div class="card" data-voice="01_dmitry">
-      <div class="top"><div><div class="name">01 · Дмитрий</div><div class="sub">базовое направление · русский, мужской</div></div><div class="tag">BASE</div></div>
-      <audio controls preload="none" src="01_dmitry/sample.mp3"></audio>
-      <label class="pick"><input type="radio" name="voice" value="01_dmitry"> оставить этот голос</label>
-    </div>
-    <div class="card" data-voice="02_aidar">
-      <div class="top"><div><div class="name">02 · Айдар</div><div class="sub">ниже, увереннее · «документальный»</div></div><div class="tag">SILERO</div></div>
-      <audio controls preload="none" src="02_aidar/sample.mp3"></audio>
-      <label class="pick"><input type="radio" name="voice" value="02_aidar"> выбрать этот голос</label>
-    </div>
-    <div class="card" data-voice="03_eugene">
-      <div class="top"><div><div class="name">03 · Евгений</div><div class="sub">мягче, спокойнее · «тёплый ведущий»</div></div><div class="tag">SILERO</div></div>
-      <audio controls preload="none" src="03_eugene/sample.mp3"></audio>
-      <label class="pick"><input type="radio" name="voice" value="03_eugene"> выбрать этот голос</label>
-    </div>
-    <div class="card" data-voice="04_aidar_low">
-      <div class="top"><div><div class="name">04 · Айдар-низкий</div><div class="sub">тот же тембр, ниже и теплее · «шоу-ведущий»</div></div><div class="tag">SILERO+</div></div>
-      <audio controls preload="none" src="04_aidar_low/sample.mp3"></audio>
-      <label class="pick"><input type="radio" name="voice" value="04_aidar_low"> выбрать этот голос</label>
-    </div>
-  </div>
-
-  <h2>Как выбрать</h2>
-  <p>Слушайте 2–3 раза. Ориентир: разборчивость, спокойный «бортовой» характер, отсутствие раздражения через 30 минут, правильные ударения в фамилиях и терминах. 01 — самое близкое к тому направлению, которое понравилось; 02–04 — его вариации.</p>
+:root{--bg:#05070e;--panel:#0c1524;--line:#26344d;--gold:#e8b85c;--cyan:#7ad8e8;--text:#eef3fb;--muted:#9aa8bf}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(900px 600px at 70% 0%,#0c1b2f,#05070e 60%);color:var(--text);font:16px/1.5 "Noto Sans",Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 24px 100px}
+h1{font:700 38px/1.1 Montserrat,Arial;margin:0 0 8px} p{color:var(--muted);margin:8px 0}
+.note{border-left:3px solid var(--gold);background:rgba(232,184,92,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0;color:#d9e2f0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px} @media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,rgba(13,24,42,.95),rgba(7,14,27,.9));border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card.active{border-color:var(--gold);box-shadow:0 0 30px rgba(232,184,92,.12)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.name{font:700 20px Montserrat,Arial} .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.tag{font:600 10px "Noto Sans Mono",monospace;letter-spacing:.12em;color:var(--cyan);border:1px solid rgba(122,216,232,.3);border-radius:999px;padding:4px 8px;white-space:nowrap}
+audio{width:100%;margin-top:14px;filter:invert(.92) hue-rotate(180deg)}
+label.pick{display:flex;align-items:center;gap:10px;margin-top:12px;color:#d9e2f0;font-size:14px;cursor:pointer}
+input[type=radio]{accent-color:var(--gold);width:18px;height:18px}
+.footer{position:sticky;bottom:0;background:rgba(5,7,14,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:14px 24px;margin-top:30px}
+.footer .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#choice{font:700 18px Montserrat,Arial;color:var(--gold)}
+</style></head><body><div class="wrap">
+<h1>Выбор голоса Ориона</h1>
+<p>Одна и та же фраза. 01 — Edge TTS Дмитрий (базовый ориентир). 02–05 — новые варианты Piper: Денис и Дмитрий, обычный и низкий.</p>
+<div class="note">Слушай в наушниках или на колонке. Оцени: разборчивость, темп, окончания, ударения, «хочется ли слушать 30 минут».</div>
+<div class="grid">
+<div class="card active">
+  <div class="top"><div><div class="name">01 · Дмитрий</div><div class="sub">Edge TTS · базовый ориентир, 3,5/5</div></div><div class="tag">EDGE</div></div>
+  <audio controls preload="none" src="01_dmitry/sample.mp3"></audio>
+  <label class="pick"><input type="radio" name="voice" value="01_dmitry" checked> выбрать этот голос</label>
 </div>
-
-<div class="footer"><div class="inner">
-  <div>Выбор: <span id="choice">не выбран</span></div>
-  <button class="btn" onclick="copyChoice()">скопировать выбор</button>
-</div></div>
+<div class="card">
+  <div class="top"><div><div class="name">02 · Денис</div><div class="sub">Piper · ровный, спокойный ведущий</div></div><div class="tag">PIPER</div></div>
+  <audio controls preload="none" src="02_denis/sample.mp3"></audio>
+  <label class="pick"><input type="radio" name="voice" value="02_denis"> выбрать этот голос</label>
+</div>
+<div class="card">
+  <div class="top"><div><div class="name">03 · Дмитрий</div><div class="sub">Piper · ниже, увереннее</div></div><div class="tag">PIPER</div></div>
+  <audio controls preload="none" src="03_dmitri/sample.mp3"></audio>
+  <label class="pick"><input type="radio" name="voice" value="03_dmitri"> выбрать этот голос</label>
+</div>
+<div class="card">
+  <div class="top"><div><div class="name">04 · Денис-низкий</div><div class="sub">Piper · медленнее, глубже, «документальный»</div></div><div class="tag">PIPER</div></div>
+  <audio controls preload="none" src="04_denis_deep/sample.mp3"></audio>
+  <label class="pick"><input type="radio" name="voice" value="04_denis_deep"> выбрать этот голос</label>
+</div>
+<div class="card">
+  <div class="top"><div><div class="name">05 · Дмитрий-низкий</div><div class="sub">Piper · медленнее, глубже, «шоу-ведущий»</div></div><div class="tag">PIPER</div></div>
+  <audio controls preload="none" src="05_dmitri_deep/sample.mp3"></audio>
+  <label class="pick"><input type="radio" name="voice" value="05_dmitri_deep"> выбрать этот голос</label>
+</div>
+</div>
+<div class="footer"><div class="inner"><div>Выбрано: <span id="choice">01 · Дмитрий</span></div></div></div>
 <script>
-const radios=document.querySelectorAll('input[name=voice]');
-function update(){
-  const v=document.querySelector('input[name=voice]:checked');
-  document.getElementById('choice').textContent=v?v.value:'не выбран';
-  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',v&&c.dataset.voice===v.value));
-}
-radios.forEach(r=>r.addEventListener('change',update));
-function copyChoice(){
-  const v=document.querySelector('input[name=voice]:checked');
-  if(!v){alert('Сначала выберите голос');return;}
-  navigator.clipboard.writeText(v.value).then(()=>alert('Скопировано: '+v.value)).catch(()=>alert(v.value));
-}
-</script>
-</body>
-</html>
+const out=document.getElementById('choice');
+document.querySelectorAll('input[name=voice]').forEach(r=>r.addEventListener('change',()=>{
+  const card=r.closest('.card'); out.textContent=card.querySelector('.name').textContent;
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active')); card.classList.add('active');
+}));
+</script></body></html>

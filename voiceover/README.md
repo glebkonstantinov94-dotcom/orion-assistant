@@ -17,7 +17,7 @@
 - `script/voiceover.md` — то же человекочитаемо.
 - `audio/dmitry/` — существующие WAV Edge TTS Dmitry.
 - `audio/piper-ruslan/` — черновые MP3 Piper для сравнения.
-- `samples/` — 4 варианта голоса.
+- `samples/` — 5 вариантов голоса.
 - `manifest.json` — сводка и список недостающих реплик.
 
 ## Что нужно решить

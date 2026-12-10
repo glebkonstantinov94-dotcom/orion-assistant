@@ -50,15 +50,6 @@ for f in ["s_1_00.mp3", "s_1_01.mp3"]:
     if os.path.exists(src):
         shutil.copy2(src, os.path.join(OUT, "audio", "piper-ruslan", f))
 
-# voice samples (4 variants)
-for d in os.listdir(VOICE_SAMPLES):
-    src = os.path.join(VOICE_SAMPLES, d)
-    dst = os.path.join(OUT, "samples", d)
-    if os.path.isdir(src):
-        shutil.copytree(src, dst, dirs_exist_ok=True)
-    elif d in ("index.html", "README.md"):
-        shutil.copy2(src, dst)
-
 # map existing audio to cue base
 def base_of(cue_id):
     if cue_id in tts_by_id:
@@ -186,7 +177,7 @@ audio{{width:100%;filter:invert(.92) hue-rotate(180deg)}} .missing{{color:var(--
 <div class="card"><b>Edge TTS Dmitry — утверждённый</b>{audio_tag('audio/dmitry/s_1_00.wav')}</div>
 <div class="card"><b>Piper Ruslan — черновик</b>{audio_tag('audio/piper-ruslan/s_1_00.mp3')}</div>
 </div>
-<h2>4 варианта голоса</h2>
+<h2>5 вариантов голоса</h2>
 <p>Открой <a href="samples/index.html" style="color:var(--cyan)">samples/index.html</a>, чтобы сравнить Дмитрия, Айдара, Евгения и Айдар-низкий.</p>
 {''.join(sections)}
 </div></body></html>"""
@@ -211,7 +202,7 @@ readme = f"""# Озвучка Ориона · отдельная папка
 - `script/voiceover.md` — то же человекочитаемо.
 - `audio/dmitry/` — существующие WAV Edge TTS Dmitry.
 - `audio/piper-ruslan/` — черновые MP3 Piper для сравнения.
-- `samples/` — 4 варианта голоса.
+- `samples/` — 5 вариантов голоса.
 - `manifest.json` — сводка и список недостающих реплик.
 
 ## Что нужно решить
