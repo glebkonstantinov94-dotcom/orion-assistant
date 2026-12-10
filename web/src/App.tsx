@@ -17,6 +17,7 @@ import {
   TeamWaitingScreen,
 } from "./components/TeamScreens";
 import { AdminDashboardScreen, JuryQueueScreen } from "./components/AdminScreens";
+import { ClientLauncherScreen, ServerLauncherScreen } from "./components/LauncherScreens";
 
 type ScreenId =
   | "opening"
@@ -33,7 +34,9 @@ type ScreenId =
   | "result"
   | "assistant"
   | "admin"
-  | "jury";
+  | "jury"
+  | "server-launcher"
+  | "client-launcher";
 
 const GROUPS: { title: string; items: { id: ScreenId; label: string }[] }[] = [
   {
@@ -66,6 +69,13 @@ const GROUPS: { title: string; items: { id: ScreenId; label: string }[] }[] = [
       { id: "jury", label: "Жюри" },
     ],
   },
+  {
+    title: "Запуск",
+    items: [
+      { id: "server-launcher", label: "Сервер · OrionServer.exe" },
+      { id: "client-launcher", label: "Клиент · OrionClient.exe" },
+    ],
+  },
 ];
 
 const LABELS: Record<ScreenId, string> = {
@@ -84,6 +94,8 @@ const LABELS: Record<ScreenId, string> = {
   assistant: "Помощник",
   admin: "Пульт администратора",
   jury: "Панель жюри",
+  "server-launcher": "Сервер · готовый запуск",
+  "client-launcher": "Клиент · готовый запуск",
 };
 
 function renderScreen(id: ScreenId) {
@@ -118,6 +130,10 @@ function renderScreen(id: ScreenId) {
       return <AdminDashboardScreen />;
     case "jury":
       return <JuryQueueScreen />;
+    case "server-launcher":
+      return <ServerLauncherScreen />;
+    case "client-launcher":
+      return <ClientLauncherScreen />;
   }
 }
 
@@ -178,7 +194,7 @@ export default function App() {
           </div>
         ))}
         <div className="sidebar-footer">
-          15 экранов · 8 из «Дизайн_v2» · 7 новых
+          17 экранов · 8 из «Дизайн_v2» · 9 новых
           <br />
           Токены: web/src/styles/tokens.css
         </div>

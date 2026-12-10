@@ -1,7 +1,8 @@
 # Орион · клиент (design showcase)
 
-Витрина клиентской части: 8 демо-экранов из «Дизайн_v2» + 7 новых экранов
-команды, администратора и жюри. Всё на токенах ORION HUD, 1600×900.
+Витрина клиентской части: 8 демо-экранов из «Дизайн_v2» + 9 новых экранов
+команды, администратора, жюри и готовых программ запуска. Всё на токенах
+ORION HUD, 1600×900.
 
 ## Запуск
 
@@ -30,7 +31,8 @@ web/
 │   │   ├── ui.tsx              — Screen, TopBar, Panel, Btn, Chip…
 │   │   ├── DemoScreens.tsx     — 8 экранов зала
 │   │   ├── TeamScreens.tsx     — вход, ожидание, задание, результат, чат
-│   │   └── AdminScreens.tsx    — пульт админа и очередь жюри
+│   │   ├── AdminScreens.tsx    — пульт админа и очередь жюри
+│   │   └── LauncherScreens.tsx — OrionServer.exe и OrionClient.exe
 │   ├── data/mock.ts            — демо-данные
 │   └── styles/
 │       ├── fonts.css           — локальные Montserrat / Noto Sans / Mono
