@@ -31,6 +31,14 @@ const state = {
     endsAt: null,
   },
   voice: null,
+  voiceQueue: [],
+  autoVoice: true,
+  music: {
+    track: "ambience.mp3",
+    playing: false,
+    volume: 0.35,
+    tracks: ["ambience.mp3", "ambience-deep.mp3"],
+  },
   teams: CONTENT.teams.map((t) => ({
     id: t.id,
     name: t.name,
@@ -113,6 +121,12 @@ const bump = () => {
   state.version += 1;
 };
 
+const playCue = (id, queue = []) => {
+  if (!id) return;
+  state.voice = { file: `/voice/stage1/${id}.mp3`, at: Date.now() };
+  state.voiceQueue = Array.isArray(queue) ? queue : [];
+};
+
 const recalcTeams = () => {
   for (const team of state.teams) {
     team.score = 0;
@@ -180,6 +194,9 @@ const publicState = (role, teamId) => {
     })),
     openToAll: state.openToAll,
     currentTeamId: state.currentTeamId,
+    music: state.music,
+    autoVoice: role === "admin" ? state.autoVoice : undefined,
+    voiceCatalog: role === "admin" ? CONTENT.voiceCatalog : undefined,
     myTeam:
       role === "team"
         ? (() => {
@@ -221,6 +238,8 @@ const startTimer = () => {
   state.timer.running = true;
   state.timer.remaining = state.timer.duration;
   state.timer.endsAt = Date.now() + state.timer.duration * 1000;
+  state.music.playing = true;
+  if (state.autoVoice && !state.voice) playCue(getCard().voice);
   broadcast();
 };
 
@@ -229,6 +248,7 @@ const pauseTimer = () => {
   state.timer.running = false;
   state.timer.endsAt = null;
   state.phase = "paused";
+  state.music.playing = false;
   broadcast();
 };
 
@@ -236,6 +256,7 @@ const resetTimer = () => {
   state.timer.running = false;
   state.timer.endsAt = null;
   state.timer.remaining = state.timer.duration;
+  state.music.playing = false;
   broadcast();
 };
 
@@ -246,6 +267,9 @@ const setCard = (index) => {
   state.timer.endsAt = null;
   state.timer.remaining = state.timer.duration;
   state.voice = null;
+  state.voiceQueue = [];
+  state.music.playing = false;
+  if (state.autoVoice) playCue(getCard().voice);
   broadcast();
 };
 
@@ -254,6 +278,8 @@ const reveal = () => {
   state.timer.endsAt = null;
   state.timer.remaining = remaining();
   state.phase = "reveal";
+  state.music.playing = false;
+  if (state.autoVoice) playCue(getCard().revealVoice);
   broadcast();
 };
 
@@ -269,6 +295,9 @@ const resetGame = () => {
     endsAt: null,
   };
   state.voice = null;
+  state.voiceQueue = [];
+  state.autoVoice = true;
+  state.music.playing = false;
   state.answers = {};
   for (const t of state.teams) {
     t.score = 0;
@@ -295,6 +324,7 @@ const app = express();
 app.use(express.json());
 app.use("/cards", express.static(path.join(__dirname, "public", "cards")));
 app.use("/voice", express.static(path.join(__dirname, "public", "voice")));
+app.use("/music", express.static(path.join(__dirname, "public", "music")));
 
 const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: "*" } });
@@ -365,7 +395,7 @@ app.post("/api/answer", auth, (req, res) => {
 
 app.post("/api/admin/action", auth, (req, res) => {
   if (req.session.role !== "admin") return res.status(403).json({ error: "Только администратор" });
-  const { action, index, teamId, cardId, score, file } = req.body || {};
+  const { action, index, teamId, cardId, score, file, id, queue, track, volume, seconds } = req.body || {};
   switch (action) {
     case "start":
       startTimer();
@@ -376,11 +406,23 @@ app.post("/api/admin/action", auth, (req, res) => {
     case "resetTimer":
       resetTimer();
       break;
+    case "setDuration":
+      state.timer.duration = Math.max(3, Number(seconds) || 45);
+      state.timer.remaining = state.timer.duration;
+      state.timer.running = false;
+      state.timer.endsAt = null;
+      broadcast();
+      break;
     case "next":
       if (state.currentCard < CONTENT.cards.length - 1) setCard(state.currentCard + 1);
       else {
         state.phase = "results";
         state.timer.running = false;
+        state.music.playing = false;
+        if (state.autoVoice) {
+          const r = CONTENT.voiceCatalog.results;
+          playCue(r[0], r.slice(1));
+        }
         broadcast();
       }
       break;
@@ -425,8 +467,58 @@ app.post("/api/admin/action", auth, (req, res) => {
       broadcast();
       break;
     }
+    case "cue":
+      playCue(id, Array.isArray(queue) ? queue : []);
+      broadcast();
+      break;
+    case "intro":
+      playCue(CONTENT.voiceCatalog.intro[0], CONTENT.voiceCatalog.intro.slice(1));
+      broadcast();
+      break;
+    case "results":
+      playCue(CONTENT.voiceCatalog.results[0], CONTENT.voiceCatalog.results.slice(1));
+      broadcast();
+      break;
+    case "cardVoice":
+      playCue(getCard().voice);
+      broadcast();
+      break;
+    case "revealVoice":
+      playCue(getCard().revealVoice);
+      broadcast();
+      break;
+    case "hint1":
+      playCue(getCard().hintVoices?.[0]);
+      broadcast();
+      break;
+    case "hint2":
+      playCue(getCard().hintVoices?.[1]);
+      broadcast();
+      break;
+    case "toggleAutoVoice":
+      state.autoVoice = !state.autoVoice;
+      broadcast();
+      break;
+    case "musicOn":
+      state.music.playing = true;
+      broadcast();
+      break;
+    case "musicOff":
+      state.music.playing = false;
+      broadcast();
+      break;
+    case "musicTrack":
+      state.music.track = track || state.music.track;
+      state.music.playing = true;
+      broadcast();
+      break;
+    case "musicVolume":
+      state.music.volume = Math.max(0, Math.min(1, Number(volume) || 0));
+      broadcast();
+      break;
     case "voice":
       state.voice = { file: `/voice/${file}`, at: Date.now() };
+      state.voiceQueue = [];
       broadcast();
       break;
     default:
@@ -460,6 +552,15 @@ io.on("connection", (socket) => {
     socket.data.session = session;
     socket.emit("state", publicState(session.role, session.teamId));
   });
+
+  socket.on("voice-ended", () => {
+    if (!socket.data.session) return;
+    if (state.voiceQueue?.length) {
+      const next = state.voiceQueue.shift();
+      state.voice = { file: `/voice/stage1/${next}.mp3`, at: Date.now() };
+      broadcast();
+    }
+  });
 });
 
 setInterval(() => {
@@ -469,6 +570,8 @@ setInterval(() => {
     state.timer.remaining = 0;
     state.timer.endsAt = null;
     state.phase = "paused";
+    state.music.playing = false;
+    if (state.autoVoice) playCue("timeup");
     broadcast();
     broadcastTimer();
     return;

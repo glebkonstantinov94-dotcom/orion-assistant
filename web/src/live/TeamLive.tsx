@@ -171,14 +171,19 @@ function TeamCard({ state, timer }: { state: GameState; timer: { remaining: numb
           )}
 
           {canAnswer && (
-            <div className="live-submit-row">
-              <Btn variant="primary" onClick={submit} disabled={busy || !selected}>
-                {busy ? "Отправка…" : "Отправить ответ"}
-              </Btn>
-              <Btn className="btn--sm" onClick={() => setShowHint((v) => !v)}>
-                Подсказка
-              </Btn>
-            </div>
+            <>
+              {!selected && (
+                <div className="live-select-hint">Сначала нажмите на поле или вариант с ошибкой</div>
+              )}
+              <div className="live-submit-row">
+                <Btn variant="primary" onClick={submit} disabled={busy}>
+                  {busy ? "Отправка…" : "Отправить ответ"}
+                </Btn>
+                <Btn className="btn--sm" onClick={() => setShowHint((v) => !v)}>
+                  Подсказка
+                </Btn>
+              </div>
+            </>
           )}
 
           {showHint && <div className="live-hint">{card.hint1}</div>}

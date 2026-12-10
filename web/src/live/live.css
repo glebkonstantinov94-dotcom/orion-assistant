@@ -175,11 +175,33 @@
   height: 46px;
 }
 
+.live-select-hint {
+  margin-top: 10px;
+  color: var(--gold);
+  font: 500 13px var(--font-body);
+}
+
 .live-submit-row {
   display: flex;
   gap: 10px;
   align-items: center;
   margin-top: 12px;
+}
+
+.live-select {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.live-volume {
+  width: 110px;
+  accent-color: var(--gold);
+}
+
+.live-admin-voice {
+  max-height: 300px;
+  overflow: auto;
 }
 
 .live-result {
@@ -370,23 +392,45 @@
 
 /* ── Демо ───────────────────────────────────────────────── */
 
-.live-demo-wait {
+.live-demo-intro {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  top: 150px;
+  bottom: 120px;
+  display: grid;
+  grid-template-columns: 1fr 620px;
+  gap: 32px;
+  align-items: center;
+}
+
+.live-demo-intro-text {
+  padding-left: 12px;
+}
+
+.live-demo-holo {
+  position: relative;
+  width: 620px;
+  height: 560px;
+}
+
+.live-demo-holo-label {
   position: absolute;
   left: 0;
   right: 0;
-  top: 170px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+  bottom: 10px;
   text-align: center;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--gold);
 }
 
 .live-demo-chips {
   display: grid;
-  grid-template-columns: repeat(3, 280px);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 28px;
+  max-width: 640px;
 }
 
 .live-demo-scores {

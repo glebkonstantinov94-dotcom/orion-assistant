@@ -17,6 +17,22 @@ export function AdminLive() {
   const card = state.card;
   const answers = state.answers || [];
   const answer = card.answer as Answer | undefined;
+  const allCues = state.voiceCatalog
+    ? Array.from(
+        new Set([
+          ...state.voiceCatalog.intro,
+          ...state.voiceCatalog.cards,
+          ...state.voiceCatalog.reveals,
+          ...state.voiceCatalog.scores,
+          ...state.voiceCatalog.timer,
+          ...state.voiceCatalog.results,
+          ...state.voiceCatalog.report,
+        ]),
+      )
+    : [];
+  const adminFields = [...card.fields].sort(
+    (a, b) => Number(Boolean(b.error)) - Number(Boolean(a.error)),
+  );
 
   const act = (action: string, payload: Record<string, unknown> = {}) => {
     adminAction(action, payload).catch((e) => alert(e instanceof Error ? e.message : "Ошибка"));
@@ -87,7 +103,7 @@ export function AdminLive() {
                 <div className="case-name live-admin-name">{card.person.name}</div>
                 <div className="case-sub">{card.role}</div>
                 <div className="live-admin-fields">
-                  {card.fields.map((f) => (
+                  {adminFields.map((f) => (
                     <div key={f.label} className={`field${f.error ? " field--wrong" : ""}`}>
                       <div className="label">{f.label}</div>
                       <div className="field-value">{f.value}</div>
@@ -137,22 +153,81 @@ export function AdminLive() {
 
           <Panel className="live-admin-voice">
             <div className="admin-panel-head">
-              <div className="label">ЭФИР · PIPER</div>
-              <span className="label">РУЧНОЙ ЗАПУСК</span>
+              <div className="label">ОЗВУЧКА · PIPER</div>
+              <span className="label">{state.autoVoice ? "АВТО" : "РУЧНО"}</span>
             </div>
             <div className="admin-controls admin-controls--tight">
-              <Btn className="btn--sm" onClick={() => act("voice", { file: "round_intro.mp3" })}>
-                Интро
+              <Btn className="btn--sm" onClick={() => act("intro")}>
+                Интро этапа
               </Btn>
-              <Btn className="btn--sm" onClick={() => act("voice", { file: "card.mp3" })}>
+              <Btn className="btn--sm" onClick={() => act("cardVoice")}>
                 Карточка
               </Btn>
-              <Btn className="btn--sm" onClick={() => act("voice", { file: "reveal.mp3" })}>
+              <Btn className="btn--sm" onClick={() => act("hint1")}>
+                Подсказка 1
+              </Btn>
+              <Btn className="btn--sm" onClick={() => act("hint2")}>
+                Подсказка 2
+              </Btn>
+              <Btn className="btn--sm" onClick={() => act("revealVoice")}>
                 Раскрытие
               </Btn>
-              <Btn className="btn--sm" onClick={() => act("voice", { file: "results.mp3" })}>
+              <Btn className="btn--sm" onClick={() => act("cue", { id: "timeup" })}>
+                Время вышло
+              </Btn>
+              <Btn className="btn--sm" onClick={() => act("results")}>
                 Итоги
               </Btn>
+              <Btn className="btn--sm" onClick={() => act("toggleAutoVoice")}>
+                {state.autoVoice ? "Авто вкл" : "Авто выкл"}
+              </Btn>
+            </div>
+            <div className="admin-controls admin-controls--tight">
+              <select
+                className="input live-select"
+                value=""
+                onChange={(e) => e.target.value && act("cue", { id: e.target.value })}
+              >
+                <option value="">Выбрать фразу…</option>
+                {allCues.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="admin-divider" />
+            <div className="admin-panel-head">
+              <div className="label">МУЗЫКА ТАЙМЕРА</div>
+              <span className="label">{state.music?.playing ? "ИГРАЕТ" : "СТОП"}</span>
+            </div>
+            <div className="admin-controls admin-controls--tight">
+              <select
+                className="input live-select"
+                value={state.music?.track || ""}
+                onChange={(e) => act("musicTrack", { track: e.target.value })}
+              >
+                {(state.music?.tracks || []).map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+              <Btn className="btn--sm" onClick={() => act("musicOn")}>
+                Вкл
+              </Btn>
+              <Btn className="btn--sm" onClick={() => act("musicOff")}>
+                Выкл
+              </Btn>
+              <input
+                className="live-volume"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={state.music?.volume ?? 0.35}
+                onChange={(e) => act("musicVolume", { volume: Number(e.target.value) })}
+              />
             </div>
           </Panel>
         </div>

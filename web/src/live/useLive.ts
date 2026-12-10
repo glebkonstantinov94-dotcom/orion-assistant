@@ -46,5 +46,7 @@ export function useLive() {
     };
   }, []);
 
-  return { state, timer, connected };
+  const voiceEnded = () => socketRef.current?.emit("voice-ended");
+
+  return { state, timer, connected, voiceEnded };
 }

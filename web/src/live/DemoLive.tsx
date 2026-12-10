@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Chip, Panel, TopBar } from "../components/ui";
 import { fmt, type GameState } from "./api";
 import { useLive } from "./useLive";
+import Holo from "./Holo";
 
 function ScoreStrip({ state }: { state: GameState }) {
   const teams = [...state.teams].sort((a, b) => b.score - a.score);
@@ -14,7 +15,7 @@ function ScoreStrip({ state }: { state: GameState }) {
   );
 }
 
-function DemoWaiting({ state }: { state: GameState }) {
+function DemoWaiting({ state, speaking }: { state: GameState; speaking: boolean }) {
   return (
     <>
       <TopBar
@@ -24,17 +25,25 @@ function DemoWaiting({ state }: { state: GameState }) {
         timer="00:45"
         timerLabel="ДО КОНЦА ДЕЛА"
       />
-      <div className="live-demo-wait">
-        <div className="title title--hero">
-          ЦАРЬ
-          <br />
-          ГОРЫ <span className="gold">2.0</span>
+      <div className="live-demo-intro">
+        <div className="live-demo-intro-text">
+          <div className="title title--hero">
+            ЦАРЬ
+            <br />
+            ГОРЫ <span className="gold">2.0</span>
+          </div>
+          <div className="opening-sub">ЭКСПЕДИЦИЯ ∞</div>
+          <div className="live-demo-chips">
+            {state.teams.map((t) => (
+              <Chip key={t.id} n={t.id} name={t.name} score={t.score} />
+            ))}
+          </div>
         </div>
-        <div className="opening-sub">ЭКСПЕДИЦИЯ ∞</div>
-        <div className="live-demo-chips">
-          {state.teams.map((t) => (
-            <Chip key={t.id} n={t.id} name={t.name} score={t.score} />
-          ))}
+        <div className="live-demo-holo">
+          <Holo mode={speaking ? "speaking" : "idle"} height={520} />
+          <div className="live-demo-holo-label">
+            {speaking ? "ОРИОН ГОВОРИТ" : "ОРИОН НА СВЯЗИ"}
+          </div>
         </div>
       </div>
       <ScoreStrip state={state} />
@@ -132,17 +141,48 @@ function DemoResults({ state }: { state: GameState }) {
 }
 
 export function DemoLive() {
-  const { state, timer, connected } = useLive();
+  const { state, timer, connected, voiceEnded } = useLive();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const musicRef = useRef<HTMLAudioElement | null>(null);
+  const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
     if (!state?.voice?.file) return;
     audioRef.current?.pause();
+    setSpeaking(true);
     const audio = new Audio(state.voice.file);
     audioRef.current = audio;
-    audio.play().catch(() => {});
+    audio.onended = () => {
+      setSpeaking(false);
+      voiceEnded();
+    };
+    audio.onerror = () => setSpeaking(false);
+    audio.play().catch(() => setSpeaking(false));
     return () => audio.pause();
   }, [state?.voice?.at]);
+
+  useEffect(() => {
+    const m = state?.music;
+    if (!m) return;
+    if (!musicRef.current) {
+      const audio = new Audio();
+      audio.loop = true;
+      musicRef.current = audio;
+    }
+    const audio = musicRef.current;
+    const src = `/music/${m.track}`;
+    if (!audio.src.includes(src)) audio.src = src;
+    audio.volume = Math.max(0, Math.min(1, speaking ? 0.1 : m.volume));
+    if (m.playing) audio.play().catch(() => {});
+    else audio.pause();
+  }, [state?.music?.track, state?.music?.playing, state?.music?.volume, speaking]);
+
+  useEffect(() => {
+    return () => {
+      musicRef.current?.pause();
+      audioRef.current?.pause();
+    };
+  }, []);
 
   if (!state) return <div className="live-loading">Подключение к серверу…</div>;
 
@@ -152,7 +192,7 @@ export function DemoLive() {
         {connected ? "СВЯЗЬ ОТКРЫТА" : "НЕТ СВЯЗИ"}
       </div>
       {state.phase === "waiting" ? (
-        <DemoWaiting state={state} />
+        <DemoWaiting state={state} speaking={speaking} />
       ) : state.phase === "results" ? (
         <DemoResults state={state} />
       ) : (

@@ -32,6 +32,26 @@ export type Card = {
   portraitReveal?: string | null;
   reveal?: string;
   answer?: unknown;
+  voice?: string;
+  revealVoice?: string;
+  hintVoices?: string[];
+};
+
+export type VoiceCatalog = {
+  intro: string[];
+  cards: string[];
+  reveals: string[];
+  scores: string[];
+  timer: string[];
+  results: string[];
+  report: string[];
+};
+
+export type MusicState = {
+  track: string;
+  playing: boolean;
+  volume: number;
+  tracks: string[];
 };
 
 export type GameState = {
@@ -49,6 +69,9 @@ export type GameState = {
   myAnswer?: { score: number; status: string; fieldId: string | null; text: string } | null;
   answers?: { teamId: number; score: number; fieldId: string | null; text: string; status: string }[];
   voice?: { file: string; at: number } | null;
+  music?: MusicState;
+  autoVoice?: boolean;
+  voiceCatalog?: VoiceCatalog;
   version: number;
 };
 
