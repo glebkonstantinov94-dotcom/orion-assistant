@@ -1,0 +1,87 @@
+/* Орион · дизайн-токены
+ * Источник: ../../design/reference/style.css (Дизайн_v2, ORION HUD)
+ * Все значения — единая точка правды для клиента.
+ */
+
+:root {
+  /* ── Цвет ─────────────────────────────────────────────── */
+  --bg0: #03060d;
+  --bg1: #07101f;
+  --panel: rgba(12, 22, 40, 0.88);
+  --panel2: rgba(7, 14, 27, 0.82);
+  --line: rgba(93, 128, 170, 0.28);
+  --line2: rgba(120, 160, 205, 0.45);
+
+  --gold: #e8b85c;
+  --gold2: #f7d792;
+  --gold3: #9a722f;
+  --cyan: #7ad8e8;
+  --cyan2: #c3f5fb;
+  --red: #ef6b5b;
+  --red2: #ff9b8f;
+  --green: #6fd39a;
+
+  --text: #eef3fb;
+  --muted: #9aa8bf;
+  --dim: #6d7c93;
+
+  /* ── Шрифты ───────────────────────────────────────────── */
+  --font-display: "Montserrat", "Liberation Sans", sans-serif;
+  --font-body: "Noto Sans", "Liberation Sans", sans-serif;
+  --font-mono: "Noto Sans Mono", "Liberation Mono", monospace;
+
+  /* ── Размеры текста ───────────────────────────────────── */
+  --fs-hero: 104px;
+  --fs-h1: 56px;
+  --fs-h2: 50px;
+  --fs-h3: 32px;
+  --fs-name: 92px;
+  --fs-body: 26px;
+  --fs-body-sm: 24px;
+  --fs-subtitle: 19px;
+  --fs-meta: 16px;
+  --fs-label: 12px;
+  --fs-timer: 64px;
+
+  /* ── Сетка и отступы ──────────────────────────────────── */
+  --canvas-w: 1600px;
+  --canvas-h: 900px;
+  --margin: 64px;
+  --grid-gap: 24px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ── Радиусы ──────────────────────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* ── Тени и свечения ──────────────────────────────────── */
+  --shadow-panel: 0 30px 90px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow-gold: 0 0 28px rgba(232, 184, 92, 0.18);
+  --glow-gold: 0 0 14px rgba(232, 184, 92, 0.85);
+  --glow-cyan: 0 0 18px rgba(122, 216, 232, 0.45);
+
+  /* ── Движение ─────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 400ms;
+
+  /* ── Приватность демо ─────────────────────────────────── */
+  --demo-dim: 0.55;
+  --demo-blur: 6px;
+}

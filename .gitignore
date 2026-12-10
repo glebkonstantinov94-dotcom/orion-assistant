@@ -1,0 +1,8 @@
+node_modules/
+web/node_modules/
+web/dist/
+dist/
+.env
+*.log
+.DS_Store
+.obsidian/workspace*.json
