@@ -7,3 +7,4 @@ dist/
 .DS_Store
 .obsidian/workspace*.json
 *.tsbuildinfo
+.obsidian/appearance.json
