@@ -163,9 +163,10 @@ audio{{width:100%;filter:invert(.92) hue-rotate(180deg)}} .missing{{color:var(--
 .cmp{{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}} @media(max-width:900px){{.cmp{{grid-template-columns:1fr}}}}
 .cmp .card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}}
 </style></head><body><div class="wrap">
-<h1>Озвучка Ориона · на утверждение</h1>
+<h1>Озвучка Ориона · утверждение</h1>
 <p>Утверждённый голос: <b>Edge TTS Dmitry</b> (<code>ru-RU-DmitryNeural</code>). Черновой голос в программе: <b>Piper Ruslan</b> — не утверждён.</p>
 <div class="note">Edge TTS с этого IP сейчас отдаёт ошибку соединения. В папке уже есть {manifest['present_cues']} готовых WAV в голосе Dmitry. Остальные {manifest['missing_cues']} реплик нужно догенерировать через VPN/прокси, другую машину или выбрать локальный Silero-голос.</div>
+<div class="note">Профиль <b>04 Edge Host</b> утверждён (5/5), темп 112–114. Контрольная партия: <a href="approved/index.html" style="color:var(--cyan)">approved/index.html</a>.</div>
 <div class="stat">
 <div><b>{manifest['present_cues']} / {manifest['total_cues']}</b>реплик с аудио</div>
 <div><b>{manifest['by_stage_present'].get('0',0)} / {manifest['by_stage_total'].get('0',0)}</b>пролог и открытие</div>
@@ -178,7 +179,7 @@ audio{{width:100%;filter:invert(.92) hue-rotate(180deg)}} .missing{{color:var(--
 <div class="card"><b>Piper Ruslan — черновик</b>{audio_tag('audio/piper-ruslan/s_1_00.mp3')}</div>
 </div>
 <h2>6 кандидатов голоса</h2>
-<p>Открой <a href="samples/index.html" style="color:var(--cyan)">samples/index.html</a>, чтобы сравнить Дмитрия, Айдара, Евгения и Айдар-низкий.</p>
+<p>Открой <a href="samples/index.html" style="color:var(--cyan)">samples/index.html</a>, чтобы сравнить 6 кандидатов.</p>
 {''.join(sections)}
 </div></body></html>"""
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
@@ -190,6 +191,7 @@ readme = f"""# Озвучка Ориона · отдельная папка
 ## Статус
 
 - Утверждённый голос: **Edge TTS Dmitry** (`ru-RU-DmitryNeural`).
+- Утверждённый профиль: **04 Edge Host** (5/5), темп 112–114 слов/мин.
 - Черновой голос в программе: **Piper Ruslan** — не утверждён.
 - Всего реплик в сценарии: **{len(items)}**.
 - Готово WAV в голосе Dmitry: **{manifest['present_cues']}**.
@@ -203,16 +205,15 @@ readme = f"""# Озвучка Ориона · отдельная папка
 - `audio/dmitry/` — существующие WAV Edge TTS Dmitry.
 - `audio/piper-ruslan/` — черновые MP3 Piper для сравнения.
 - `samples/` — 6 кандидатов голоса.
+- `approved/` — контрольная партия 04 Edge Host (58 файлов, 46 уникальных реплик).
 - `manifest.json` — сводка и список недостающих реплик.
 
-## Что нужно решить
+## Что осталось
 
-1. Подтвердить голос: Dmitry (01) или другой номер из `samples/`.
-2. Для недостающих реплик нужен один из вариантов:
-   - VPN/прокси/другая машина с доступом к Edge TTS;
-   - локальный Silero-голос (02/03/04);
-   - другой TTS с API-ключом.
-3. После утверждения голоса генерируются все 299 реплик и только потом — интеграция в приложение.
+1. Получить доступ к Edge TTS для 253 недостающих реплик
+   (VPN/прокси/другая машина).
+2. Сгенерировать все 299 реплик и обработать профилем 04 Edge Host.
+3. После приёмки — интеграция в приложение.
 """
 open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write(readme)
 

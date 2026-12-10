@@ -23,6 +23,8 @@
 | `docs/05-deployment-ux.md` | запуск и обслуживание без программирования |
 | `docs/06-demo-scenario.md` | сценарий демо 12 декабря |
 | `docs/07-voice-stage1.md` | черновая озвучка Piper: 80 реплик, как перегенерировать |
+| `docs/08-master-prompt.md` | мастер-промт для нового чата с ИИ |
+| `МАСТЕР_ПРОМТ.txt` | тот же промт в plain text для копирования |
 | `voiceover/` | отдельная папка утверждения голоса: полный сценарий, Dmitry WAV, плеер |
 | `adr/` | Architecture Decision Records |
 | `design/reference/` | снимок «Дизайн_v2» (ORION HUD) |
