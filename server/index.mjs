@@ -17,6 +17,7 @@ const CONTENT = JSON.parse(
 const PORT = Number(process.env.PORT || 8080);
 const ADMIN_PIN = process.env.ADMIN_PIN || "9999";
 const DEMO_PIN = process.env.DEMO_PIN || "0000";
+const VOICE_VERSION = "raw1";
 
 const state = {
   phase: "waiting", // waiting | card | reveal | results | paused
@@ -49,6 +50,11 @@ const state = {
     active: true,
   })),
   answers: {},
+  hints: {}, // `${cardId}:${teamId}` -> { 1: true, 2: true }
+  adjustments: [], // [{ teamId, cardId, amount, reason, at }]
+  intercept: { teamId: null, at: null },
+  bet: { teamId: null, amount: 0, applied: false },
+  eliminatedTeamId: null,
   version: 0,
 };
 
@@ -70,6 +76,11 @@ const saveState = () => {
           openToAll: state.openToAll,
           teams: state.teams,
           answers: state.answers,
+          hints: state.hints,
+          adjustments: state.adjustments,
+          intercept: state.intercept,
+          bet: state.bet,
+          eliminatedTeamId: state.eliminatedTeamId,
         },
         null,
         2,
@@ -86,6 +97,19 @@ const loadState = () => {
     if (typeof saved.currentCard === "number") state.currentCard = saved.currentCard;
     if (typeof saved.phase === "string") state.phase = saved.phase;
     if (saved.answers && typeof saved.answers === "object") state.answers = saved.answers;
+    if (saved.hints && typeof saved.hints === "object") state.hints = saved.hints;
+    if (Array.isArray(saved.adjustments)) state.adjustments = saved.adjustments;
+    if (saved.intercept && typeof saved.intercept === "object") {
+      state.intercept = { teamId: saved.intercept.teamId ?? null, at: saved.intercept.at ?? null };
+    }
+    if (saved.bet && typeof saved.bet === "object") {
+      state.bet = {
+        teamId: saved.bet.teamId ?? null,
+        amount: Number(saved.bet.amount) || 0,
+        applied: Boolean(saved.bet.applied),
+      };
+    }
+    state.eliminatedTeamId = saved.eliminatedTeamId ?? null;
     state.openToAll = saved.openToAll !== false;
     state.currentTeamId = saved.currentTeamId ?? null;
     state.timer.running = false;
@@ -123,7 +147,7 @@ const bump = () => {
 
 const playCue = (id, queue = []) => {
   if (!id) return;
-  state.voice = { file: `/voice/stage1/${id}.mp3`, at: Date.now() };
+  state.voice = { file: `/voice/stage1/${id}.mp3?v=${VOICE_VERSION}`, at: Date.now() };
   state.voiceQueue = Array.isArray(queue) ? queue : [];
 };
 
@@ -138,9 +162,43 @@ const recalcTeams = () => {
     team.score += a.score;
     team.stageScore += a.score;
   }
+  for (const adj of state.adjustments) {
+    const team = state.teams.find((t) => t.id === adj.teamId);
+    if (!team) continue;
+    team.score += adj.amount;
+    team.stageScore += adj.amount;
+  }
 };
 
-const sanitizeCard = (card, role) => {
+const hintKey = (cardId, teamId) => `${cardId}:${teamId}`;
+const hintsUsed = (cardId, teamId) => Object.keys(state.hints[hintKey(cardId, teamId)] || {}).length;
+
+const addAdjustment = (teamId, cardId, amount, reason) => {
+  if (!amount) return;
+  state.adjustments.push({
+    teamId: Number(teamId),
+    cardId,
+    amount: Number(amount),
+    reason,
+    at: Date.now(),
+  });
+};
+
+const lowestActiveTeam = () => {
+  const active = state.teams.filter((t) => t.active);
+  if (!active.length) return null;
+  return [...active].sort((a, b) => a.stageScore - b.stageScore)[0];
+};
+
+const canTeamAnswer = (card, teamId) => {
+  if (card.intercept && state.intercept.teamId !== teamId) return false;
+  if (card.bet && state.bet.teamId !== teamId) return false;
+  if (!state.openToAll && state.currentTeamId !== teamId) return false;
+  return true;
+};
+
+const sanitizeCard = (card, role, teamId) => {
+  const used = role === "team" ? state.hints[hintKey(card.id, teamId)] || {} : {};
   const common = {
     id: card.id,
     no: card.no,
@@ -150,8 +208,11 @@ const sanitizeCard = (card, role) => {
     role: card.role,
     portrait: card.portrait,
     fields: card.fields.map((f) => ({ label: f.label, value: f.value })),
-    hint1: card.hint1,
-    hint2: card.hint2,
+    timeSec: card.timeSec || CONTENT.time_per_card_sec,
+    intercept: Boolean(card.intercept),
+    bet: Boolean(card.bet),
+    hint1: role === "admin" || used[1] ? card.hint1 : undefined,
+    hint2: role === "admin" || used[2] ? card.hint2 : undefined,
     answerMode: card.answer?.mode,
     options:
       card.answer?.mode === "photo"
@@ -179,7 +240,7 @@ const publicState = (role, teamId) => {
     stageTitle: CONTENT.stage,
     cardsCount: CONTENT.cards_count,
     currentCardIndex: state.currentCard,
-    card: sanitizeCard(card, role),
+    card: sanitizeCard(card, role, teamId),
     timer: {
       running: state.timer.running,
       duration: state.timer.duration,
@@ -191,6 +252,12 @@ const publicState = (role, teamId) => {
       score: t.score,
       stageScore: t.stageScore,
       active: t.active,
+      online:
+        role === "admin"
+          ? [...io.sockets.sockets.values()].some(
+              (s) => s.data.session?.role === "team" && s.data.session.teamId === t.id,
+            )
+          : undefined,
     })),
     openToAll: state.openToAll,
     currentTeamId: state.currentTeamId,
@@ -209,6 +276,27 @@ const publicState = (role, teamId) => {
       role === "admin"
         ? Object.values(state.answers).filter((a) => a.cardId === card.id)
         : undefined,
+    hints:
+      role === "admin"
+        ? state.teams
+            .map((t) => ({
+              teamId: t.id,
+              used: hintsUsed(card.id, t.id),
+            }))
+            .filter((x) => x.used > 0)
+        : undefined,
+    myHints: role === "team" ? hintsUsed(card.id, teamId) : undefined,
+    intercept: {
+      teamId: state.intercept.teamId,
+      claimed: Boolean(state.intercept.teamId),
+    },
+    bet: {
+      teamId: state.bet.teamId,
+      amount: state.bet.amount,
+      applied: state.bet.applied,
+      eligibleTeamId: lowestActiveTeam()?.id ?? null,
+    },
+    eliminatedTeamId: state.eliminatedTeamId,
     voice: state.voice,
     version: state.version,
   };
@@ -234,12 +322,17 @@ const broadcastTimer = () => {
 };
 
 const startTimer = () => {
+  const card = getCard();
   state.phase = "card";
+  state.timer.duration = Number(card.timeSec) || CONTENT.time_per_card_sec;
   state.timer.running = true;
   state.timer.remaining = state.timer.duration;
   state.timer.endsAt = Date.now() + state.timer.duration * 1000;
   state.music.playing = true;
-  if (state.autoVoice && !state.voice) playCue(getCard().voice);
+  if (state.autoVoice && !state.voice) {
+    const voice = card.bet && state.bet.teamId ? `s_1_17_${state.bet.teamId}` : card.voice;
+    playCue(voice);
+  }
   broadcast();
 };
 
@@ -261,15 +354,21 @@ const resetTimer = () => {
 };
 
 const setCard = (index) => {
-  state.currentCard = Math.max(0, Math.min(CONTENT.cards.length - 1, index));
+  const card = CONTENT.cards[Math.max(0, Math.min(CONTENT.cards.length - 1, index))];
+  state.currentCard = CONTENT.cards.indexOf(card);
   state.phase = "card";
+  state.timer.duration = Number(card.timeSec) || CONTENT.time_per_card_sec;
   state.timer.running = false;
   state.timer.endsAt = null;
   state.timer.remaining = state.timer.duration;
+  state.intercept = { teamId: null, at: null };
+  state.bet = { teamId: null, amount: 0, applied: false };
+  state.currentTeamId = null;
+  state.openToAll = true;
   state.voice = null;
   state.voiceQueue = [];
   state.music.playing = false;
-  if (state.autoVoice) playCue(getCard().voice);
+  if (state.autoVoice && !card.bet) playCue(card.voice);
   broadcast();
 };
 
@@ -280,6 +379,24 @@ const reveal = () => {
   state.phase = "reveal";
   state.music.playing = false;
   if (state.autoVoice) playCue(getCard().revealVoice);
+  broadcast();
+};
+
+const finishStage = () => {
+  if (state.phase === "results" || state.eliminatedTeamId) return;
+  state.phase = "results";
+  state.timer.running = false;
+  state.timer.endsAt = null;
+  state.music.playing = false;
+  const low = lowestActiveTeam();
+  if (low) {
+    state.eliminatedTeamId = low.id;
+    low.active = false;
+  }
+  const queue = ["s_1_50"];
+  if (low) queue.push(`s_1_51_${low.id}`);
+  queue.push("s_1_52", "s_1_53");
+  playCue(queue[0], queue.slice(1));
   broadcast();
 };
 
@@ -299,6 +416,11 @@ const resetGame = () => {
   state.autoVoice = false;
   state.music.playing = false;
   state.answers = {};
+  state.hints = {};
+  state.adjustments = [];
+  state.intercept = { teamId: null, at: null };
+  state.bet = { teamId: null, amount: 0, applied: false };
+  state.eliminatedTeamId = null;
   for (const t of state.teams) {
     t.score = 0;
     t.stageScore = 0;
@@ -307,15 +429,16 @@ const resetGame = () => {
   broadcast();
 };
 
-const scoreAnswer = (card, fieldId, text) => {
-  if (!card.answer) return 0;
+const evaluateAnswer = (card, fieldId, text) => {
+  if (!card.answer) return { score: 0, correct: false };
   if (card.answer.mode === "photo") {
     const opt = card.answer.options.find((o) => o.id === fieldId);
-    return opt?.correct ? 3 : 0;
+    const correct = Boolean(opt?.correct);
+    return { score: correct ? 3 : 0, correct };
   }
-  if (fieldId !== card.answer.fieldLabel) return 0;
-  if (matches(text, card.answer.keywords)) return 3;
-  return 1;
+  if (fieldId !== card.answer.fieldLabel) return { score: 0, correct: false };
+  if (matches(text, card.answer.keywords)) return { score: 3, correct: true };
+  return { score: 1, correct: false }; // место ошибки найдено, формулировка нет
 };
 
 /* ── app ───────────────────────────────────────────────── */
@@ -346,18 +469,21 @@ app.post("/api/login", (req, res) => {
     if (!team) return res.status(401).json({ error: "Неверный код команды или PIN" });
     const token = crypto.randomUUID();
     sessions.set(token, { role: "team", teamId: team.id });
+    broadcast();
     return res.json({ token, role: "team", team: { id: team.id, name: team.name } });
   }
   if (role === "admin") {
     if (String(pin || "") !== ADMIN_PIN) return res.status(401).json({ error: "Неверный PIN администратора" });
     const token = crypto.randomUUID();
     sessions.set(token, { role: "admin" });
+    broadcast();
     return res.json({ token, role: "admin" });
   }
   if (role === "demo") {
     if (String(pin || "") !== DEMO_PIN) return res.status(401).json({ error: "Неверный PIN демо" });
     const token = crypto.randomUUID();
     sessions.set(token, { role: "demo" });
+    broadcast();
     return res.json({ token, role: "demo" });
   }
   res.status(400).json({ error: "Неизвестная роль" });
@@ -373,29 +499,96 @@ app.post("/api/answer", auth, (req, res) => {
   const { cardId, fieldId, text } = req.body || {};
   if (cardId && cardId !== card.id) return res.status(409).json({ error: "Карточка уже сменилась" });
   if (state.phase !== "card") return res.status(409).json({ error: "Приём ответов закрыт" });
-  if (!state.openToAll && state.currentTeamId && state.currentTeamId !== req.session.teamId) {
+  if (!canTeamAnswer(card, req.session.teamId)) {
+    if (card.intercept && !state.intercept.teamId) {
+      return res.status(403).json({ error: "Сначала заберите перехват" });
+    }
+    if (card.bet && !state.bet.teamId) {
+      return res.status(403).json({ error: "Сначала объявите ставку" });
+    }
     return res.status(403).json({ error: "Сейчас ход другой команды" });
   }
   const key = `${card.id}:${req.session.teamId}`;
   if (state.answers[key]) return res.status(409).json({ error: "Ответ уже отправлен" });
-  const score = scoreAnswer(card, fieldId, text);
+
+  const result = evaluateAnswer(card, fieldId, text);
+  let score = result.score;
+  if (card.intercept) score = result.correct ? 1 : 0;
+  if (card.bet) score = 0;
+
   state.answers[key] = {
     cardId: card.id,
     teamId: req.session.teamId,
     fieldId: fieldId || null,
     text: String(text || ""),
     score,
+    correct: result.correct,
     status: "auto",
     at: Date.now(),
   };
+
+  let betResult = null;
+  if (card.bet && state.bet.teamId === req.session.teamId && !state.bet.applied) {
+    const amount = state.bet.amount;
+    const delta = result.correct ? amount * 2 : -amount;
+    addAdjustment(req.session.teamId, card.id, delta, "bet");
+    state.bet.applied = true;
+    betResult = { amount, delta, correct: result.correct };
+  }
+
   recalcTeams();
   broadcast();
-  res.json({ score, status: "auto" });
+  res.json({ score, correct: result.correct, status: "auto", bet: betResult });
+});
+
+app.post("/api/hint", auth, (req, res) => {
+  if (req.session.role !== "team") return res.status(403).json({ error: "Только команда" });
+  const card = getCard();
+  const { cardId, hint } = req.body || {};
+  const index = Number(hint);
+  if (cardId && cardId !== card.id) return res.status(409).json({ error: "Карточка уже сменилась" });
+  if (state.phase !== "card") return res.status(409).json({ error: "Подсказки сейчас недоступны" });
+  if (index !== 1 && index !== 2) return res.status(400).json({ error: "Нет такой подсказки" });
+  if (!canTeamAnswer(card, req.session.teamId)) {
+    return res.status(403).json({ error: "Сейчас ход другой команды" });
+  }
+  const key = `${card.id}:${req.session.teamId}`;
+  if (state.answers[key]) return res.status(409).json({ error: "Ответ уже отправлен" });
+  const used = state.hints[key] || {};
+  if (used[index]) return res.status(409).json({ error: "Подсказка уже использована" });
+  used[index] = true;
+  state.hints[key] = used;
+  addAdjustment(req.session.teamId, card.id, -1, `hint${index}`);
+  recalcTeams();
+  broadcast();
+  res.json({ hint: card[`hint${index}`], used: hintsUsed(card.id, req.session.teamId) });
+});
+
+app.post("/api/intercept", auth, (req, res) => {
+  if (req.session.role !== "team") return res.status(403).json({ error: "Только команда" });
+  const card = getCard();
+  const { cardId } = req.body || {};
+  if (cardId && cardId !== card.id) return res.status(409).json({ error: "Карточка уже сменилась" });
+  if (!card.intercept) return res.status(400).json({ error: "Это не карточка перехвата" });
+  if (state.phase !== "card") return res.status(409).json({ error: "Перехват сейчас недоступен" });
+  if (state.intercept.teamId) return res.status(409).json({ error: "Перехват уже забрали" });
+
+  state.intercept = { teamId: req.session.teamId, at: Date.now() };
+  state.currentTeamId = req.session.teamId;
+  state.openToAll = false;
+  state.timer.duration = Number(card.timeSec) || 30;
+  state.timer.running = true;
+  state.timer.remaining = state.timer.duration;
+  state.timer.endsAt = Date.now() + state.timer.duration * 1000;
+  state.music.playing = true;
+  playCue(`s_1_25_${req.session.teamId}`);
+  broadcast();
+  res.json({ ok: true, teamId: req.session.teamId });
 });
 
 app.post("/api/admin/action", auth, (req, res) => {
   if (req.session.role !== "admin") return res.status(403).json({ error: "Только администратор" });
-  const { action, index, teamId, cardId, score, file, id, queue, track, volume, seconds } = req.body || {};
+  const { action, index, teamId, cardId, score, amount, correct, file, id, queue, track, volume, seconds } = req.body || {};
   switch (action) {
     case "start":
       startTimer();
@@ -415,16 +608,10 @@ app.post("/api/admin/action", auth, (req, res) => {
       break;
     case "next":
       if (state.currentCard < CONTENT.cards.length - 1) setCard(state.currentCard + 1);
-      else {
-        state.phase = "results";
-        state.timer.running = false;
-        state.music.playing = false;
-        if (state.autoVoice) {
-          const r = CONTENT.voiceCatalog.results;
-          playCue(r[0], r.slice(1));
-        }
-        broadcast();
-      }
+      else finishStage();
+      break;
+    case "finishStage":
+      finishStage();
       break;
     case "prev":
       setCard(state.currentCard - 1);
@@ -448,6 +635,66 @@ app.post("/api/admin/action", auth, (req, res) => {
       break;
     case "setTurn":
       state.currentTeamId = teamId ? Number(teamId) : null;
+      broadcast();
+      break;
+    case "setIntercept": {
+      const t = state.teams.find((x) => x.id === Number(teamId));
+      if (t) {
+        state.intercept = { teamId: t.id, at: Date.now() };
+        state.currentTeamId = t.id;
+        state.openToAll = false;
+        state.timer.duration = Number(getCard().timeSec) || 30;
+        state.timer.running = true;
+        state.timer.remaining = state.timer.duration;
+        state.timer.endsAt = Date.now() + state.timer.duration * 1000;
+        state.music.playing = true;
+        if (getCard().intercept) playCue(`s_1_25_${t.id}`);
+      }
+      broadcast();
+      break;
+    }
+    case "setBet": {
+      const t = state.teams.find((x) => x.id === Number(teamId));
+      const betAmount = Math.max(1, Math.min(3, Number(amount) || 1));
+      if (t && getCard().bet) {
+        state.bet = { teamId: t.id, amount: betAmount, applied: false };
+        state.currentTeamId = t.id;
+        state.openToAll = false;
+        playCue(`s_1_26_${t.id}`);
+      }
+      broadcast();
+      break;
+    }
+    case "settleBet": {
+      if (state.bet.teamId && !state.bet.applied) {
+        const key = `${getCard().id}:${state.bet.teamId}`;
+        const a = state.answers[key];
+        const isCorrect = typeof correct === "boolean" ? correct : Boolean(a?.correct);
+        const delta = isCorrect ? state.bet.amount * 2 : -state.bet.amount;
+        addAdjustment(state.bet.teamId, getCard().id, delta, "bet");
+        state.bet.applied = true;
+        recalcTeams();
+      }
+      broadcast();
+      break;
+    }
+    case "manualAdjust": {
+      addAdjustment(Number(teamId), cardId || getCard().id, Number(amount) || 0, "manual");
+      recalcTeams();
+      broadcast();
+      break;
+    }
+    case "setActive": {
+      const t = state.teams.find((x) => x.id === Number(teamId));
+      if (t) {
+        t.active = Boolean(req.body?.active);
+        state.eliminatedTeamId = t.active ? null : t.id;
+      }
+      broadcast();
+      break;
+    }
+    case "opening":
+      playCue(CONTENT.voiceCatalog.opening[0], CONTENT.voiceCatalog.opening.slice(1));
       broadcast();
       break;
     case "manualScore": {
@@ -479,10 +726,17 @@ app.post("/api/admin/action", auth, (req, res) => {
       playCue(CONTENT.voiceCatalog.results[0], CONTENT.voiceCatalog.results.slice(1));
       broadcast();
       break;
-    case "cardVoice":
-      playCue(getCard().voice);
+    case "cardVoice": {
+      const card = getCard();
+      if (card.bet && !state.bet.teamId) {
+        broadcast();
+        break;
+      }
+      const voice = card.bet ? `s_1_17_${state.bet.teamId}` : card.voice;
+      playCue(voice);
       broadcast();
       break;
+    }
     case "revealVoice":
       playCue(getCard().revealVoice);
       broadcast();
@@ -517,7 +771,12 @@ app.post("/api/admin/action", auth, (req, res) => {
       broadcast();
       break;
     case "voice":
-      state.voice = { file: `/voice/${file}`, at: Date.now() };
+      state.voice = { file: `/voice/${file}?v=${VOICE_VERSION}`, at: Date.now() };
+      state.voiceQueue = [];
+      broadcast();
+      break;
+    case "voiceStop":
+      state.voice = null;
       state.voiceQueue = [];
       broadcast();
       break;
@@ -551,13 +810,18 @@ io.on("connection", (socket) => {
     if (!session) return;
     socket.data.session = session;
     socket.emit("state", publicState(session.role, session.teamId));
+    broadcast();
+  });
+
+  socket.on("disconnect", () => {
+    if (socket.data.session) broadcast();
   });
 
   socket.on("voice-ended", () => {
     if (!socket.data.session) return;
     if (state.voiceQueue?.length) {
       const next = state.voiceQueue.shift();
-      state.voice = { file: `/voice/stage1/${next}.mp3`, at: Date.now() };
+      state.voice = { file: `/voice/stage1/${next}.mp3?v=${VOICE_VERSION}`, at: Date.now() };
       broadcast();
     }
   });

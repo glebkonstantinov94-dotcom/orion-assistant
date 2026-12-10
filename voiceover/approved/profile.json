@@ -1,5 +1,5 @@
 {
-  "approved": "04_edge_host",
+  "approved": "04_edge_host_archived",
   "approved_at": "2026-12-11",
   "rating": "5/5",
   "voice_id": "ru-RU-DmitryNeural",
@@ -785,5 +785,7 @@
   ],
   "available_files": 58,
   "available_unique_cues": 46,
-  "missing_unique_cues": 253
+  "missing_unique_cues": 253,
+  "archived": true,
+  "note": "Отклонён организатором 11.12.2026. Утверждён исходник Edge TTS Dmitry: voiceover/approved-dmitry-raw/."
 }

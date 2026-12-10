@@ -6,6 +6,7 @@ export type Team = {
   score: number;
   stageScore: number;
   active: boolean;
+  online?: boolean;
 };
 
 export type CardField = {
@@ -25,8 +26,11 @@ export type Card = {
   role: string;
   portrait: string;
   fields: CardField[];
-  hint1: string;
-  hint2: string;
+  hint1?: string;
+  hint2?: string;
+  timeSec?: number;
+  intercept?: boolean;
+  bet?: boolean;
   answerMode: "field" | "photo";
   options?: { id: string; label: string }[];
   portraitReveal?: string | null;
@@ -38,6 +42,7 @@ export type Card = {
 };
 
 export type VoiceCatalog = {
+  opening?: string[];
   intro: string[];
   cards: string[];
   reveals: string[];
@@ -45,6 +50,8 @@ export type VoiceCatalog = {
   timer: string[];
   results: string[];
   report: string[];
+  intercepts?: string[];
+  bets?: string[];
 };
 
 export type MusicState = {
@@ -66,8 +73,13 @@ export type GameState = {
   openToAll: boolean;
   currentTeamId: number | null;
   myTeam?: Team | null;
-  myAnswer?: { score: number; status: string; fieldId: string | null; text: string } | null;
-  answers?: { teamId: number; score: number; fieldId: string | null; text: string; status: string }[];
+  myAnswer?: { score: number; status: string; fieldId: string | null; text: string; correct?: boolean } | null;
+  answers?: { teamId: number; score: number; fieldId: string | null; text: string; status: string; correct?: boolean }[];
+  hints?: { teamId: number; used: number }[];
+  myHints?: number;
+  intercept?: { teamId: number | null; claimed: boolean };
+  bet?: { teamId: number | null; amount: number; applied: boolean; eligibleTeamId: number | null };
+  eliminatedTeamId?: number | null;
   voice?: { file: string; at: number } | null;
   music?: MusicState;
   autoVoice?: boolean;
@@ -125,6 +137,20 @@ export function submitAnswer(cardId: string, fieldId: string, text: string) {
   return request<{ score: number; status: string }>("/api/answer", {
     method: "POST",
     body: JSON.stringify({ cardId, fieldId, text }),
+  });
+}
+
+export function useHint(cardId: string, hint: 1 | 2) {
+  return request<{ hint: string; used: number }>("/api/hint", {
+    method: "POST",
+    body: JSON.stringify({ cardId, hint }),
+  });
+}
+
+export function claimIntercept(cardId: string) {
+  return request<{ ok: boolean; teamId: number }>("/api/intercept", {
+    method: "POST",
+    body: JSON.stringify({ cardId }),
   });
 }
 

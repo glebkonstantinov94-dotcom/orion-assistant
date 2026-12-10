@@ -20,6 +20,7 @@ TTS = os.path.join(IT, "voice_production", "orion_tts.json")
 VOICE_SAMPLES = os.path.join(IT, "voice_production", "voice_samples")
 
 OUT = os.path.join(ROOT, "voiceover")
+RAW = os.path.join(OUT, "approved-dmitry-raw", "audio")
 os.makedirs(os.path.join(OUT, "script"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "audio", "dmitry"), exist_ok=True)
 os.makedirs(os.path.join(OUT, "audio", "piper-ruslan"), exist_ok=True)
@@ -41,6 +42,9 @@ for b in script["blocks"]:
 
 # existing Dmitry files
 wavs = sorted(f for f in os.listdir(AUDIO) if f.endswith(".wav"))
+raw_by_id = {}
+if os.path.isdir(RAW):
+    raw_by_id = {f[:-4]: f for f in os.listdir(RAW) if f.endswith(".mp3")}
 for f in wavs:
     shutil.copy2(os.path.join(AUDIO, f), os.path.join(OUT, "audio", "dmitry", f))
 
@@ -66,7 +70,12 @@ items = []
 for x in tts["script"]:
     cid = x["id"]
     info = block_by_cue.get(cid, {})
-    files = audio_by_base.get(cid, [])
+    raw_files = (
+        [raw_by_id[cid]]
+        if cid in raw_by_id
+        else [f for k, f in raw_by_id.items() if base_of(k) == cid]
+    )
+    files = raw_files or audio_by_base.get(cid, [])
     items.append({
         "id": cid,
         "stage": x.get("stage"),
@@ -75,6 +84,7 @@ for x in tts["script"]:
         "text": x.get("text", ""),
         "tts_text": x.get("tts_text", ""),
         "files": files,
+        "raw": bool(raw_files),
         "has_audio": bool(files),
     })
 
@@ -84,6 +94,9 @@ extras = []
 for cid, files in audio_by_base.items():
     if cid not in known:
         extras.append({"id": cid, "files": files})
+for cid, f in raw_by_id.items():
+    if cid not in known and not any(e["id"] == cid for e in extras):
+        extras.append({"id": cid, "files": [f], "raw": True})
 
 by_stage = Counter(x["stage"] for x in items if x["has_audio"])
 total_by_stage = Counter(x["stage"] for x in items)
@@ -99,7 +112,7 @@ manifest = {
     "by_stage_present": {str(k): by_stage[k] for k in sorted(by_stage)},
     "by_stage_total": {str(k): total_by_stage[k] for k in sorted(total_by_stage)},
     "missing": missing,
-    "notes": "Edge TTS Dmitry — утверждённый голос. Piper Ruslan — черновик, не утверждён.",
+    "notes": "Утверждён исходник Edge TTS Dmitry (approved-dmitry-raw). Piper Ruslan — архив.",
 }
 json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 json.dump({"items": items, "extras": extras}, open(os.path.join(OUT, "script", "voiceover.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -131,8 +144,9 @@ for x in items:
         current = x["block_title"]
         sections.append(f'<h2>{esc(current or "Без блока")}</h2><div class="grid">')
     if x["has_audio"]:
+        base = "approved-dmitry-raw/audio/" if x.get("raw") else "audio/dmitry/"
         players = "".join(
-            f'<div class="audio"><div class="file">{esc(f)}</div>{audio_tag("audio/dmitry/" + f)}</div>'
+            f'<div class="audio"><div class="file">{esc(f)}</div>{audio_tag(base + f)}</div>'
             for f in x["files"]
         )
     else:
@@ -164,9 +178,10 @@ audio{{width:100%;filter:invert(.92) hue-rotate(180deg)}} .missing{{color:var(--
 .cmp .card{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}}
 </style></head><body><div class="wrap">
 <h1>Озвучка Ориона · утверждение</h1>
-<p>Утверждённый голос: <b>Edge TTS Dmitry</b> (<code>ru-RU-DmitryNeural</code>). Черновой голос в программе: <b>Piper Ruslan</b> — не утверждён.</p>
-<div class="note">Edge TTS с этого IP сейчас отдаёт ошибку соединения. В папке уже есть {manifest['present_cues']} готовых WAV в голосе Dmitry. Остальные {manifest['missing_cues']} реплик нужно догенерировать через VPN/прокси, другую машину или выбрать локальный Silero-голос.</div>
-<div class="note">Профиль <b>04 Edge Host</b> утверждён (5/5), темп 112–114. Контрольная партия: <a href="approved/index.html" style="color:var(--cyan)">approved/index.html</a>.</div>
+<p>Утверждённый голос: <b>исходник Edge TTS Dmitry</b> (<code>ru-RU-DmitryNeural</code>). Piper Ruslan — архив.</p>
+<div class="note">Утверждён <b>исходник Dmitry</b> для этапа 1: <a href="approved-dmitry-raw/index.html" style="color:var(--cyan)">approved-dmitry-raw/index.html</a>. Там пролог, открытие, правила, перехват, 8 карточек, ставка и итоги. Edge TTS доступен; остальные этапы можно догенерировать скриптом <code>scripts/generate_raw_stage1.py</code>.</div>
+<div class="note">Вариант <b>04 Edge Host</b> отклонён и оставлен архивом: <a href="approved/index.html" style="color:var(--cyan)">approved/index.html</a>.</div>
+<div class="note">Шесть индивидуальных приветствий экипажей (s_0_20…s_0_25) не записаны: в открытии звучит общее приветствие <b>s_0_26</b>. Этапы 2–5 ещё не озвучены.</div>
 <div class="stat">
 <div><b>{manifest['present_cues']} / {manifest['total_cues']}</b>реплик с аудио</div>
 <div><b>{manifest['by_stage_present'].get('0',0)} / {manifest['by_stage_total'].get('0',0)}</b>пролог и открытие</div>
@@ -186,16 +201,17 @@ open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
 
 readme = f"""# Озвучка Ориона · отдельная папка
 
-**Не интегрировано в рабочую программу.** Это папка для прослушивания и утверждения.
+**Этап 1 интегрирован в приложение.** Остальное — для прослушивания и утверждения.
 
 ## Статус
 
-- Утверждённый голос: **Edge TTS Dmitry** (`ru-RU-DmitryNeural`).
-- Утверждённый профиль: **04 Edge Host** (5/5), темп 112–114 слов/мин.
-- Черновой голос в программе: **Piper Ruslan** — не утверждён.
+- Утверждённый голос: **Edge TTS Dmitry, исходник** (`ru-RU-DmitryNeural`).
+- Профиль 04 Edge Host **отклонён**; `approved/` — архив.
+- Утверждённый пакет этапа 1: `approved-dmitry-raw/`.
+- Piper Ruslan — архив, в приложении не используется.
 - Всего реплик в сценарии: **{len(items)}**.
-- Готово WAV в голосе Dmitry: **{manifest['present_cues']}**.
-- Не хватает: **{manifest['missing_cues']}**.
+- Готово: **{manifest['present_cues']}**.
+- Не хватает: **{manifest['missing_cues']}** (этапы 2–5 и 6 приветствий).
 
 ## Что внутри
 
@@ -205,15 +221,17 @@ readme = f"""# Озвучка Ориона · отдельная папка
 - `audio/dmitry/` — существующие WAV Edge TTS Dmitry.
 - `audio/piper-ruslan/` — черновые MP3 Piper для сравнения.
 - `samples/` — 6 кандидатов голоса.
-- `approved/` — контрольная партия 04 Edge Host (58 файлов, 46 уникальных реплик).
+- `approved-dmitry-raw/` — утверждённый исходник Dmitry для этапа 1.
+- `approved/` — архив отклонённого 04 Edge Host.
 - `manifest.json` — сводка и список недостающих реплик.
 
 ## Что осталось
 
-1. Получить доступ к Edge TTS для 253 недостающих реплик
-   (VPN/прокси/другая машина).
-2. Сгенерировать все 299 реплик и обработать профилем 04 Edge Host.
-3. После приёмки — интеграция в приложение.
+1. Этап 1 утверждён и интегрирован в приложение.
+2. Шесть индивидуальных приветствий (s_0_20…s_0_25) не записаны:
+   в открытии звучит общее `s_0_26`.
+3. Сгенерировать этапы 2–5 и финал исходником Dmitry.
+4. Проверить полный прогон вечера.
 """
 open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write(readme)
 

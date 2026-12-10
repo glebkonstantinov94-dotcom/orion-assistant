@@ -78,7 +78,15 @@ function DemoCard({ state, timer }: { state: GameState; timer: { remaining: numb
           </div>
         </Panel>
         <Panel className="case-dossier">
-          <div className="label">{revealed ? "РАСКРЫТИЕ · ЧТО БЫЛО НЕ ТАК" : "КАРТОЧКА · ОДНА ОШИБКА"}</div>
+          <div className="label">
+            {revealed
+              ? "РАСКРЫТИЕ · ЧТО БЫЛО НЕ ТАК"
+              : card.intercept
+                ? "ПЕРЕХВАТ · 30 СЕКУНД · 1 БАЛЛ"
+                : card.bet
+                  ? `СТАВКА · ${state.bet?.amount || 0} Б.`
+                  : "КАРТОЧКА · ОДНА ОШИБКА"}
+          </div>
           <h1 className="case-name">{card.person.name.toUpperCase()}</h1>
           <div className="case-sub">{card.role}</div>
           <div className="case-fields live-demo-fields">
@@ -107,8 +115,9 @@ function DemoCard({ state, timer }: { state: GameState; timer: { remaining: numb
 }
 
 function DemoResults({ state }: { state: GameState }) {
-  const teams = [...state.teams].sort((a, b) => b.score - a.score);
-  const max = Math.max(1, ...teams.map((t) => t.score));
+  const teams = [...state.teams].sort((a, b) => b.stageScore - a.stageScore);
+  const max = Math.max(1, ...teams.map((t) => t.stageScore));
+  const eliminated = state.eliminatedTeamId ?? teams[teams.length - 1]?.id;
   return (
     <>
       <TopBar
@@ -121,18 +130,18 @@ function DemoResults({ state }: { state: GameState }) {
         {teams.map((t, i) => (
           <div
             key={t.id}
-            className={`score-row${i === teams.length - 1 ? " score-row--elim" : ""}`}
+            className={`score-row${t.id === eliminated ? " score-row--elim" : ""}`}
           >
             <div className="score-rank">{String(i + 1).padStart(2, "0")}</div>
             <div className="score-name">{t.name}</div>
             <div className="score-total">
-              <b>{t.score}</b>
-              <span className="label">ВСЕГО</span>
+              <b>{t.stageScore}</b>
+              <span className="label">ЭТАП</span>
             </div>
             <div className="score-bar">
-              <i style={{ width: `${(t.score / max) * 100}%` }} />
+              <i style={{ width: `${(t.stageScore / max) * 100}%` }} />
             </div>
-            <div className="score-note">{i === teams.length - 1 ? "ПОКИДАЕТ ЭКСПЕДИЦИЮ" : ""}</div>
+            <div className="score-note">{t.id === eliminated ? "ПОКИДАЕТ ЭКСПЕДИЦИЮ" : ""}</div>
           </div>
         ))}
       </div>
@@ -147,7 +156,11 @@ export function DemoLive() {
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
-    if (!state?.voice?.file) return;
+    if (!state?.voice?.file) {
+      audioRef.current?.pause();
+      setSpeaking(false);
+      return;
+    }
     audioRef.current?.pause();
     setSpeaking(true);
     const audio = new Audio(state.voice.file);
