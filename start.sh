@@ -16,7 +16,7 @@ echo "Собираю клиент…"
 (cd web && npm run build)
 
 echo "Открываю пульт в браузере…"
-( sleep 2; xdg-open "http://localhost:8080/admin" >/dev/null 2>&1 || true ) &
+( sleep 2; xdg-open "http://localhost:53317/admin" >/dev/null 2>&1 || true ) &
 
 cd server
-exec npm start
+PORT="${PORT:-53317}" exec npm start

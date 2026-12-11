@@ -76,9 +76,9 @@
 
 | Роль | Адрес | Вход |
 |---|---|---|
-| Пульт | `http://localhost:8080/admin` | PIN `9999` |
-| Команда | `http://localhost:8080/team` | код команды + PIN |
-| Демо | `http://localhost:8080/demo` | PIN `0000` |
+| Пульт | `http://localhost:53317/admin` | PIN `9999` |
+| Команда | `http://localhost:53317/team` | код команды + PIN |
+| Демо | `http://localhost:53317/demo` | PIN `0000` |
 
 Команды и PIN:
 
@@ -121,7 +121,7 @@ cd server
 npm start
 ```
 
-Сервер: `http://localhost:8080`
+Сервер: `http://localhost:53317`
 Команда: `/team`, админ: `/admin`, демо: `/demo`.
 
 ## Ближайшие шаги
