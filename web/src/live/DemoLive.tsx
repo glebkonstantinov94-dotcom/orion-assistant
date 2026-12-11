@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Chip, TopBar } from "../components/ui";
 import { fmt, type GameState } from "./api";
+import { DemoContest2 } from "./DemoContest2";
 import { useLive } from "./useLive";
 import Holo from "./Holo";
 
@@ -205,14 +206,16 @@ export function DemoLive() {
       <div className={`live-connection${connected ? "" : " live-connection--off"}`}>
         {connected ? "СВЯЗЬ ОТКРЫТА" : "НЕТ СВЯЗИ"}
       </div>
-      {state.phase === "waiting" || state.phase === "rules" ? (
+      {state.contest === 2 ? (
+        <DemoContest2 state={state} timer={timer} />
+      ) : state.phase === "waiting" || state.phase === "rules" ? (
         <DemoWaiting state={state} speaking={speaking} />
       ) : state.phase === "results" ? (
         <DemoResults state={state} />
       ) : (
         <DemoAnswering state={state} timer={timer} />
       )}
-      <SoundButton ready={soundReady} onUnlock={unlock} />
+      {state.contest === 1 && <SoundButton ready={soundReady} onUnlock={unlock} />}
     </>
   );
 }

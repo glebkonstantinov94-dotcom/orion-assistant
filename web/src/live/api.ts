@@ -5,6 +5,8 @@ export type Team = {
   name: string;
   score: number;
   stageScore: number;
+  c1?: number;
+  c2?: number;
   active: boolean;
   submitted?: boolean;
   online?: boolean;
@@ -29,6 +31,29 @@ export type Task = {
   visualLabel?: string | null;
 };
 
+export type Task2 = {
+  id: string;
+  title: string;
+  layout?: "pair" | "wide" | "trio" | "stack" | "hero";
+  images: string[];
+  prompt: string;
+  answer?: string;
+  accept?: string[];
+  partial?: string[];
+  rubric?: { six: string; three: string; zero: string };
+  source?: string;
+  note?: string;
+};
+
+export type Answer2 = {
+  teamId: number;
+  taskId: string;
+  text: string;
+  score: number;
+  submittedAt: number | null;
+  status: string;
+};
+
 export type Answer = {
   teamId: number;
   taskId: string;
@@ -47,10 +72,15 @@ export type ResultRow = {
   score: number;
   total: number;
   taskId?: string | null;
+  title?: string | null;
+  text?: string;
   person?: string | null;
   selections?: number[];
   errors?: number[];
   submitted?: boolean;
+  status?: string;
+  c1?: number;
+  c2?: number;
 };
 
 export type VoiceCatalog = {
@@ -74,27 +104,44 @@ export type Rules = {
   choose: number;
   answerSec: number;
   contestMin: number;
+  imagesMin?: number;
+  imagesMax?: number;
+  answerMax?: number;
+  maxScore?: number;
 };
 
 export type GameState = {
-  phase: "waiting" | "rules" | "answering" | "paused" | "results";
+  phase: "waiting" | "rules" | "answering" | "paused" | "jury" | "results";
   stage: number;
+  contest: 1 | 2;
   stageTitle: string;
   rules: Rules;
   timer: { running: boolean; duration: number; remaining: number };
   teams: Team[];
   myTeam?: Team | null;
   myTask?: Task | null;
+  myTask2?: Task2 | null;
   myAnswer?: {
     taskId: string;
     selections: number[];
     submittedAt: number;
     score?: number;
   } | null;
+  myAnswer2?: {
+    taskId: string;
+    text: string;
+    submittedAt: number | null;
+    score?: number;
+  } | null;
+  myDraft?: string;
   myResult?: (ResultRow & { task: Task | null }) | null;
+  myResult2?: (ResultRow & { task: Task2 | null }) | null;
   tasks?: Task[];
+  tasks2?: Task2[];
   assignments?: Record<string, string>;
   answers?: Answer[];
+  answers2?: Answer2[];
+  drafts?: Record<string, boolean>;
   results?: ResultRow[];
   voiceCatalog?: VoiceCatalog;
   voice?: { file: string; at: number; seq?: number } | null;
@@ -160,6 +207,20 @@ export function submitAnswer(taskId: string, selections: number[]) {
   return request<{ ok: boolean; submitted: boolean; count: number }>("/api/answer", {
     method: "POST",
     body: JSON.stringify({ taskId, selections }),
+  });
+}
+
+export function submitText(taskId: string, text: string) {
+  return request<{ ok: boolean; submitted: boolean; text: string }>("/api/answer2", {
+    method: "POST",
+    body: JSON.stringify({ taskId, text }),
+  });
+}
+
+export function saveDraft(text: string) {
+  return request<{ ok: boolean; saved: boolean }>("/api/draft2", {
+    method: "POST",
+    body: JSON.stringify({ text }),
   });
 }
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Btn, Panel, TopBar } from "../components/ui";
 import { adminAction, clearToken, fmt, type GameState, type Task } from "./api";
+import { AdminContest2 } from "./AdminContest2";
 import { useLive } from "./useLive";
 
 const PHASE_LABEL: Record<GameState["phase"], string> = {
@@ -8,6 +9,7 @@ const PHASE_LABEL: Record<GameState["phase"], string> = {
   rules: "правила",
   answering: "ответы",
   paused: "пауза",
+  jury: "жюри",
   results: "результаты",
 };
 
@@ -20,6 +22,8 @@ export function AdminLive() {
   const [viewTeamId, setViewTeamId] = useState<number | null>(null);
 
   if (!state) return <div className="live-loading">Подключение к серверу…</div>;
+
+  if (state.contest === 2) return <AdminContest2 state={state} timer={timer} />;
 
   const tasks = state.tasks || [];
   const assignments = state.assignments || {};
@@ -139,7 +143,7 @@ export function AdminLive() {
               <span className={state.phase === "rules" ? "on" : ""}>2. Правила</span>
               <span className={state.phase === "answering" || state.phase === "paused" ? "on" : ""}>3. Старт</span>
               <span className={state.phase === "results" ? "on" : ""}>4. Итоги</span>
-              <span className="off">5. Конкурс 2 — в разработке</span>
+              <span className={state.phase === "results" ? "on" : ""}>5. Конкурс 2 · «Где логика?»</span>
             </div>
             <div className="admin-scenario-note">
               Конкурс 1 — один этап: все 8 команд отвечают одновременно, переключения карточек нет.
@@ -153,6 +157,9 @@ export function AdminLive() {
               <Btn onClick={() => act("pause")}>Пауза</Btn>
               <Btn onClick={() => act("resume")}>Продолжить</Btn>
               <Btn onClick={() => act("finish")}>Итоги конкурса 1</Btn>
+              {state.phase === "results" && (
+                <Btn variant="primary" onClick={() => act("nextContest")}>Следующий конкурс →</Btn>
+              )}
             </div>
             <div className="admin-controls admin-controls--tight">
               <Btn className="btn--sm" onClick={() => act("cue", { id: "c1_time_60" })}>1:00</Btn>

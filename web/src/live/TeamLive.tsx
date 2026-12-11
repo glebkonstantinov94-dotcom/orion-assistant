@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Btn, Panel, TopBar } from "../components/ui";
 import { submitAnswer, fmt, type GameState } from "./api";
+import { TeamContest2 } from "./TeamContest2";
 import { useLive } from "./useLive";
 
 function TeamWaiting({ state }: { state: GameState }) {
@@ -283,6 +284,8 @@ export function TeamLive() {
   const { state, timer, connected } = useLive();
 
   if (!state) return <div className="live-loading">Подключение к серверу…</div>;
+
+  if (state.contest === 2) return <TeamContest2 state={state} timer={timer} />;
 
   return (
     <>
