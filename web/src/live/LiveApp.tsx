@@ -44,7 +44,7 @@ export default function LiveApp() {
   if (typeof window !== "undefined") {
     const q = new URLSearchParams(window.location.search).get("token");
     const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    if (q && local && !getToken()) setToken(q);
+    if (q && local && role) setToken(q, role);
   }
 
   const [token, setTokenState] = useState(getToken());

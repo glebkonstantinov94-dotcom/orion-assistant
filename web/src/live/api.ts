@@ -87,11 +87,15 @@ export type GameState = {
   version: number;
 };
 
-const TOKEN_KEY = "orion.token";
+const LEGACY_TOKEN_KEY = "orion.token";
+const tokenKey = (role: Role | null) => (role ? `orion.token.${role}` : LEGACY_TOKEN_KEY);
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY) || "";
-export const setToken = (token: string) => localStorage.setItem(TOKEN_KEY, token);
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+export const getToken = (role: Role | null = currentRole()) =>
+  localStorage.getItem(tokenKey(role)) || "";
+export const setToken = (token: string, role: Role | null = currentRole()) =>
+  localStorage.setItem(tokenKey(role), token);
+export const clearToken = (role: Role | null = currentRole()) =>
+  localStorage.removeItem(tokenKey(role));
 
 export function currentRole(): Role | null {
   const p = window.location.pathname;
