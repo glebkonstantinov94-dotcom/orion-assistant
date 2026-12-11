@@ -244,11 +244,12 @@
 1. Этот файл.
 2. Регламент `Регламент .docx`.
 3. `Царь 2.0/2-ый этап/stage_2.json` и `Задания_2_этап.md`.
-4. `docs/09-master-prompt-v2.md` — общий контекст проекта (но помни: раздел
+4. `docs/11-voice-interludes.md` — библиотека дополнительных реплик, анекдотов и фактов.
+5. `docs/09-master-prompt-v2.md` — общий контекст проекта (но помни: раздел
    про «текущий прототип» устарел, конкурс 1 уже переделан).
-5. `README.md`, `server/content/stage1.json`, `server/index.mjs`,
+6. `README.md`, `server/content/stage1.json`, `server/index.mjs`,
    `web/src/live/TeamLive.tsx`, `AdminLive.tsx`, `DemoLive.tsx`, `api.ts`.
-6. `voiceover/script/contest1.json`, `scripts/generate_contest1_voice.py`.
+7. `voiceover/script/contest1.json`, `scripts/generate_contest1_voice.py`.
 
 ### Шаг 2. Первый ответ — без кода
 
@@ -423,6 +424,7 @@
 | `scripts/generate_contest1_voice.py` | генератор озвучки |
 | `server/public/voice/stage1/` | аудио конкурса 1 |
 | `docs/09-master-prompt-v2.md` | общий контекст проекта |
+| `docs/11-voice-interludes.md` | дополнительные реплики, анекдоты, факты |
 | `README.md` | запуск, конкурс 1, порт как параметр |
 
 Запуск:
