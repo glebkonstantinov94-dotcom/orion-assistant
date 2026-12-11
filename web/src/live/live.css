@@ -1068,9 +1068,11 @@
   right: var(--margin);
   top: 180px;
   display: grid;
-  grid-template-columns: 1fr 520px;
+  grid-template-columns: minmax(0, 1fr) 520px;
   gap: 24px;
 }
+
+.c2-layout > * { min-width: 0; }
 
 .c2-exhibits {
   height: 600px;
@@ -1088,194 +1090,30 @@
 .c2-exhibits--hero { grid-template-columns: 1fr 1fr; grid-template-rows: 1.5fr 1fr; }
 .c2-exhibits--hero .c2-exhibit:first-child { grid-column: 1 / -1; }
 
-.c2-exhibit {
+.c2-exhibits--dialog {
+  display: block;
   position: relative;
-  margin: 0;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 1px solid rgba(93, 128, 170, 0.22);
-  border-radius: 12px;
-  background: #eef4f8;
 }
-
-.c2-exhibit img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.c2-exhibit figcaption {
+.c2-exhibits--dialog .c2-exhibit:first-child {
   position: absolute;
-  left: 10px;
-  bottom: 8px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: rgba(6, 12, 24, 0.6);
-  color: var(--gold2);
+  left: 18px;
+  top: 18px;
+  bottom: 18px;
+  right: 330px;
 }
-
-.c2-answer {
-  height: 600px;
-  padding: 28px;
-  display: flex;
-  flex-direction: column;
+.c2-exhibits--dialog .c2-exhibit:nth-child(2) {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 290px;
+  height: 520px;
 }
-
-.c2-prompt {
-  margin: 10px 0 14px;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 1.45;
-}
-
-.c2-input {
-  flex: 1;
+.c2-exhibits--dialog .c2-exhibit img {
   width: 100%;
-  min-height: 200px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(6, 12, 24, 0.6);
-  color: var(--text);
-  font: 400 22px/1.45 var(--font-body, sans-serif);
-  resize: none;
-  outline: none;
-}
-
-.c2-input:focus { border-color: rgba(232, 184, 92, 0.55); }
-.c2-input:disabled { opacity: 0.75; }
-
-.c2-counter {
-  margin-top: 6px;
-  text-align: right;
-  color: var(--dim);
-  font: 500 12px var(--font-mono);
-}
-
-.c2-submit {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-}
-
-.c2-confirm {
-  margin-top: 10px;
-  padding: 12px;
-  border: 1px solid rgba(232, 184, 92, 0.35);
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.c2-accepted {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  justify-content: flex-start;
-  padding: 22px;
-  border: 1px solid rgba(111, 211, 154, 0.35);
-  border-radius: 12px;
-  background: rgba(111, 211, 154, 0.06);
-}
-
-.c2-accepted b {
-  font: 600 24px/1.4 var(--font-body, sans-serif);
-  color: var(--text);
-}
-
-.c2-result-images {
-  height: 604px;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  align-content: start;
-}
-
-.c2-result-images img {
-  width: 100%;
-  max-height: 170px;
+  height: 100%;
   object-fit: contain;
-  border-radius: 8px;
-  background: #eef4f8;
 }
-
-.c2-result-answer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-top: 16px;
-}
-
-.c2-result-answer .value {
-  margin-top: 4px;
-  font: 600 20px/1.35 var(--font-body, sans-serif);
-  color: var(--text);
-}
-
-.c2-rubric {
-  display: grid;
-  gap: 6px;
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.c2-rubric b { color: var(--gold2); }
-
-.c2-admin-table .admin-table-head,
-.c2-admin-table .admin-table-row {
-  grid-template-columns: 0.9fr 1fr 1.7fr 1.7fr 0.4fr;
-}
-
-.c2-table-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.c2-admin-modal { width: min(1400px, 94vw); }
-
-.c2-admin-modal-body {
-  display: grid;
-  grid-template-columns: 1fr 420px;
-  gap: 20px;
-}
-
-.c2-admin-modal-images {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  align-content: start;
-}
-
-.c2-admin-modal-images img {
-  width: 100%;
-  max-height: 250px;
-  object-fit: contain;
-  border-radius: 8px;
-  background: #eef4f8;
-}
-
-.c2-admin-answer {
-  min-height: 80px;
-  margin-top: 4px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--text);
-  font-size: 20px;
-  line-height: 1.4;
-}
-
-.c2-admin-modal-text .gold { font-size: 18px; line-height: 1.4; }
 
 .c2-demo-figures {
   display: flex;

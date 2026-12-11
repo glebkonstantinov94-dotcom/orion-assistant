@@ -34,7 +34,7 @@ export type Task = {
 export type Task2 = {
   id: string;
   title: string;
-  layout?: "pair" | "wide" | "trio" | "stack" | "hero";
+  layout?: "pair" | "wide" | "trio" | "stack" | "hero" | "dialog";
   images: string[];
   prompt: string;
   answer?: string;
