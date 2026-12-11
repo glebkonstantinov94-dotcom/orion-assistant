@@ -13,6 +13,8 @@ APP_VOICE = ROOT / "server" / "public" / "voice" / "stage1"
 OUT = ROOT / "voiceover" / "export" / "contest1-2026-12-11"
 ZIP = OUT.with_suffix(".zip")
 
+DIRECT = {"c1_open_01"}
+
 ORDER = [
     "c1_open_01", "c1_open_02", "c1_open_03", "c1_open_04",
     "c1_open_05", "c1_open_06", "c1_open_07",
@@ -73,6 +75,7 @@ def main():
             "block": BLOCKS.get(cid, ""),
             "text": by_id[cid]["text"],
             "duration": round(duration(src), 2),
+            "processing": "direct Edge" if cid in DIRECT else "rubberband",
         })
 
     profile = {
@@ -81,7 +84,7 @@ def main():
         "approved": "dmitry_02_no_marks",
         "approved_at": "2026-12-11",
         "voice": "Edge TTS ru-RU-DmitryNeural",
-        "settings": "pitch -8Hz; исходник Edge +0%; rubberband до 105 слов/мин для длинных реплик; без atempo; без combining acute",
+        "settings": "pitch -8Hz; c1_open_01 — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo; без combining acute",
         "files": len(rows),
         "items": rows,
     }
@@ -93,15 +96,15 @@ def main():
         "# Озвучка конкурса 1 · «Исправленному верить»",
         "",
         "Голос: **Edge TTS Dmitry** (`ru-RU-DmitryNeural`), вариант 02.",
-        "Настройки: pitch −8 Гц; исходник Edge +0%; для длинных реплик — rubberband до 105 слов/мин; без atempo и combining acute.",
+        "Настройки: pitch −8 Гц; `c1_open_01` — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo и combining acute.",
         "",
         "## Файлы",
         "",
-        "| № | Файл | Блок | Длительность |",
-        "|---|---|---|---|",
+        "| № | Файл | Блок | Обработка | Длительность |",
+        "|---|---|---|---|---|",
     ]
     for i, r in enumerate(rows, 1):
-        lines.append(f"| {i:02d} | `{r['file']}` | {r['block']} | {r['duration']:.2f} с |")
+        lines.append(f"| {i:02d} | `{r['file']}` | {r['block']} | {r['processing']} | {r['duration']:.2f} с |")
     lines += [
         "",
         "## Тексты",
@@ -128,7 +131,7 @@ def main():
 - `profile.json` — параметры голоса и список файлов.
 
 Голос: Edge TTS Dmitry, вариант 02.
-Настройки: pitch −8 Гц; исходник Edge +0%; для длинных реплик — rubberband до 105 слов/мин; без atempo и combining acute.
+Настройки: pitch −8 Гц; `c1_open_01` — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo и combining acute.
 
 Архив для загрузки: `{ZIP}`
 """

@@ -25,12 +25,17 @@ AUDIO = ROOT / "voiceover" / "approved-dmitry-raw" / "audio"
 APP_VOICE = ROOT / "server" / "public" / "voice" / "stage1"
 PROFILE = ROOT / "voiceover" / "approved-dmitry-raw" / "contest1-profile.json"
 TARGET = 105.0
+SKIP = {"c1_open_01"}  # эта реплика уже собрана прямым Edge
 
 
 def encode(src: Path, dst: Path, tempo: float | None):
     af = []
     if tempo is not None and abs(tempo - 1.0) >= 0.01:
-        af = ["-af", f"rubberband=tempo={tempo:.4f}:formant=preserved"]
+        if tempo < 1.0:
+            opts = "formant=preserved:window=long:smoothing=on:transients=smooth:pitchq=quality"
+        else:
+            opts = "formant=preserved:window=standard:smoothing=on:transients=crisp:pitchq=quality"
+        af = ["-af", f"rubberband=tempo={tempo:.4f}:{opts}"]
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error", "-i", str(src), *af,
@@ -49,6 +54,17 @@ def main():
     for cue in data["script"]:
         cid = cue["id"]
         text = cue["text"]
+        if cid in SKIP:
+            w = words(text)
+            dst = AUDIO / f"{cid}.mp3"
+            dur = ffprobe_duration(dst)
+            items.append({
+                "id": cid, "text": text, "duration": round(dur, 2),
+                "words": w, "wpm": round(w / dur * 60, 1) if dur else 0,
+                "raw_wpm": None, "tempo": 1.0, "processing": "direct Edge",
+            })
+            print(f"{cid}: skip (direct Edge)")
+            continue
         part = WORK / cid / "part_00.clean.wav"
         if not part.exists():
             raise SystemExit(f"нет исходника: {part}")
@@ -70,6 +86,7 @@ def main():
             "wpm": round(w / dur * 60, 1) if dur else 0,
             "raw_wpm": round(raw_wpm, 1),
             "tempo": round(tempo, 3),
+            "processing": "rubberband",
         })
         print(f"{cid:18} raw={raw_wpm:5.1f} tempo={tempo:.3f} → {dur:5.2f}s {w/dur*60:5.1f} wpm")
 
