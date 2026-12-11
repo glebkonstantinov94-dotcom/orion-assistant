@@ -275,8 +275,8 @@ export function AdminLive() {
               <span className="label">{state.autoVoice ? "АВТО" : "РУЧНО"}</span>
             </div>
             <div className="live-admin-note">
-              Голос утверждён: Edge TTS Dmitry, исходник. Все реплики этапа 1 —
-              в приложении. Piper больше не используется.
+              Голос утверждён: Edge TTS Dmitry, вариант 02 (без меток, pitch −8 Гц,
+              темп 105 слов/мин). Все реплики этапа 1 — в приложении.
             </div>
             <div className="admin-controls admin-controls--tight">
               <Btn className="btn--sm" onClick={() => act("opening")}>
