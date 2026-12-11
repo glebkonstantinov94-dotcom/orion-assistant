@@ -484,3 +484,344 @@
   overflow: auto;
   padding-right: 480px;
 }
+
+/* ── Конкурс 1: 10 фактов, результаты, статус ───────────── */
+
+.live-demo-scores--8 {
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.sound-unlock {
+  position: absolute;
+  right: 40px;
+  bottom: 92px;
+  z-index: 30;
+  padding: 14px 26px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(232, 184, 92, 0.12);
+  color: var(--gold2);
+  font: 700 14px var(--font-mono);
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(232, 184, 92, 0.18);
+}
+
+.sound-unlock:hover {
+  background: rgba(232, 184, 92, 0.2);
+}
+
+.demo-run {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 160px;
+  bottom: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.demo-run-timer {
+  font: 700 180px/0.9 var(--font-mono);
+  color: var(--gold);
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 48px rgba(232, 184, 92, 0.18);
+}
+
+.demo-run-caption {
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--dim);
+}
+
+.demo-run-status {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 1100px;
+  margin-top: 18px;
+}
+
+.demo-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(93, 128, 170, 0.22);
+  border-radius: 10px;
+  background: rgba(10, 19, 34, 0.6);
+}
+
+.demo-status--done {
+  border-color: rgba(111, 211, 154, 0.4);
+  background: rgba(111, 211, 154, 0.07);
+}
+
+.demo-status .n {
+  font: 700 14px var(--font-mono);
+  color: var(--dim);
+}
+
+.demo-status .t {
+  flex: 1;
+  font: 700 13px var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.demo-status .s {
+  font: 700 10px var(--font-mono);
+  letter-spacing: 0.12em;
+  color: var(--red);
+}
+
+.demo-status--done .s {
+  color: var(--green);
+}
+
+.demo-run-count {
+  margin-top: 10px;
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+/* team: список фактов */
+
+.fact-list {
+  display: grid;
+  gap: 4px;
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 6px;
+  margin-top: 8px;
+}
+
+.fact-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 1px solid rgba(93, 128, 170, 0.2);
+  border-radius: 9px;
+  background: rgba(10, 19, 34, 0.55);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fact-row:hover:not(:disabled) {
+  border-color: var(--line2);
+}
+
+.fact-row--selected {
+  border-color: var(--gold);
+  background: rgba(232, 184, 92, 0.1);
+}
+
+.fact-row:disabled {
+  cursor: default;
+}
+
+.fact-no {
+  flex: 0 0 30px;
+  font: 700 11px var(--font-mono);
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  padding-top: 3px;
+}
+
+.fact-text {
+  flex: 1;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+
+.case-name--facts {
+  font-size: 48px !important;
+}
+
+.fact-check {
+  flex: 0 0 20px;
+  height: 20px;
+  border: 1px solid rgba(93, 128, 170, 0.45);
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font: 700 12px var(--font-mono);
+  color: #03060d;
+}
+
+.fact-check--on {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+.fact-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.fact-count {
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.fact-count--full {
+  color: var(--gold);
+}
+
+.team-result-score {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 8px 0 16px;
+}
+
+.team-result-score b {
+  font: 700 64px var(--font-mono);
+  color: var(--gold);
+  line-height: 1;
+}
+
+.team-result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.team-result-grid .value {
+  margin-top: 4px;
+  font: 600 18px var(--font-mono);
+  color: var(--text);
+}
+
+/* admin: задания и результаты */
+
+.admin-table {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.admin-table-head,
+.admin-table-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1.2fr 1fr 0.5fr;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+}
+
+.admin-table-head {
+  color: var(--dim);
+  font: 600 9px var(--font-mono);
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid rgba(93, 128, 170, 0.2);
+}
+
+.admin-table-row {
+  border-bottom: 1px solid rgba(93, 128, 170, 0.1);
+}
+
+.admin-score-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin-score-rules span {
+  padding: 5px 9px;
+  border: 1px solid rgba(93, 128, 170, 0.22);
+  border-radius: 7px;
+  font: 500 11px var(--font-mono);
+  color: var(--muted);
+}
+
+.admin-results {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.admin-result-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 60px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(93, 128, 170, 0.1);
+}
+
+.admin-result-place {
+  font: 700 12px var(--font-mono);
+  color: var(--dim);
+}
+
+.admin-result-name {
+  font: 700 13px var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+.admin-result-score {
+  text-align: right;
+  font: 700 15px var(--font-mono);
+  color: var(--gold);
+}
+
+.red {
+  color: var(--red) !important;
+}
+
+.admin-footnote {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(93, 128, 170, 0.14);
+  color: var(--dim);
+  font: 400 11px/1.5 var(--font-mono);
+}
+
+
+.demo-rules {
+  margin-top: 22px;
+  max-width: 640px;
+}
+
+.demo-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.demo-rules-grid div {
+  padding: 10px 12px;
+  border: 1px solid rgba(93, 128, 170, 0.22);
+  border-radius: 9px;
+  background: rgba(10, 19, 34, 0.6);
+}
+
+.demo-rules-grid b {
+  display: block;
+  font: 700 26px var(--font-mono);
+  color: var(--gold);
+}
+
+.demo-rules-grid span {
+  display: block;
+  margin-top: 3px;
+  font: 500 10px/1.3 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}

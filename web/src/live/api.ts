@@ -6,52 +6,58 @@ export type Team = {
   score: number;
   stageScore: number;
   active: boolean;
+  submitted?: boolean;
   online?: boolean;
 };
 
-export type CardField = {
-  label: string;
-  value: string;
-  error?: string;
-  correct?: string;
-  explain?: string;
+export type Fact = {
+  no: number;
+  text: string;
 };
 
-export type Card = {
+export type Task = {
   id: string;
-  no: string;
-  type: "text" | "photo";
-  difficulty: number;
   person: { name: string; first: string; years: string };
   role: string;
   portrait: string;
-  fields: CardField[];
-  hint1?: string;
-  hint2?: string;
-  timeSec?: number;
-  intercept?: boolean;
-  bet?: boolean;
-  answerMode: "field" | "photo";
-  options?: { id: string; label: string }[];
-  portraitReveal?: string | null;
+  facts: Fact[];
+  errors?: number[];
   reveal?: string;
-  answer?: unknown;
-  voice?: string;
-  revealVoice?: string;
-  hintVoices?: string[];
+  portraitOriginal?: string | null;
+  source?: string;
+};
+
+export type Answer = {
+  teamId: number;
+  taskId: string;
+  selections: number[];
+  score: number;
+  correct: number;
+  wrong: number;
+  submittedAt: number | null;
+  status: string;
+};
+
+export type ResultRow = {
+  teamId: number;
+  name: string;
+  place: number;
+  score: number;
+  total: number;
+  taskId?: string | null;
+  person?: string | null;
+  selections?: number[];
+  errors?: number[];
+  submitted?: boolean;
 };
 
 export type VoiceCatalog = {
-  opening?: string[];
-  intro: string[];
-  cards: string[];
-  reveals: string[];
-  scores: string[];
-  timer: string[];
+  opening: string[];
+  rules: string[];
+  start: string[];
+  timer: Record<string, string>;
   results: string[];
-  report: string[];
-  intercepts?: string[];
-  bets?: string[];
+  transition: string[];
 };
 
 export type MusicState = {
@@ -61,29 +67,37 @@ export type MusicState = {
   tracks: string[];
 };
 
+export type Rules = {
+  facts: number;
+  choose: number;
+  answerSec: number;
+  contestMin: number;
+};
+
 export type GameState = {
-  phase: "waiting" | "card" | "paused" | "reveal" | "results";
+  phase: "waiting" | "rules" | "answering" | "paused" | "results";
   stage: number;
   stageTitle: string;
-  cardsCount: number;
-  currentCardIndex: number;
-  card: Card;
+  rules: Rules;
   timer: { running: boolean; duration: number; remaining: number };
   teams: Team[];
-  openToAll: boolean;
-  currentTeamId: number | null;
   myTeam?: Team | null;
-  myAnswer?: { score: number; status: string; fieldId: string | null; text: string; correct?: boolean } | null;
-  answers?: { teamId: number; score: number; fieldId: string | null; text: string; status: string; correct?: boolean }[];
-  hints?: { teamId: number; used: number }[];
-  myHints?: number;
-  intercept?: { teamId: number | null; claimed: boolean };
-  bet?: { teamId: number | null; amount: number; applied: boolean; eligibleTeamId: number | null };
-  eliminatedTeamId?: number | null;
-  voice?: { file: string; at: number } | null;
+  myTask?: Task | null;
+  myAnswer?: {
+    taskId: string;
+    selections: number[];
+    submittedAt: number;
+    score?: number;
+  } | null;
+  myResult?: (ResultRow & { task: Task | null }) | null;
+  tasks?: Task[];
+  assignments?: Record<string, string>;
+  answers?: Answer[];
+  results?: ResultRow[];
+  voiceCatalog?: VoiceCatalog;
+  voice?: { file: string; at: number; seq?: number } | null;
   music?: MusicState;
   autoVoice?: boolean;
-  voiceCatalog?: VoiceCatalog;
   version: number;
 };
 
@@ -117,6 +131,7 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   });
   if (res.status === 401) {
     clearToken();
+    window.dispatchEvent(new Event("orion:auth"));
     throw new Error("Нужен вход");
   }
   const data = await res.json().catch(() => ({}));
@@ -137,24 +152,10 @@ export function fetchState() {
   return request<GameState>("/api/state");
 }
 
-export function submitAnswer(cardId: string, fieldId: string, text: string) {
-  return request<{ score: number; status: string }>("/api/answer", {
+export function submitAnswer(taskId: string, selections: number[]) {
+  return request<{ ok: boolean; submitted: boolean; count: number }>("/api/answer", {
     method: "POST",
-    body: JSON.stringify({ cardId, fieldId, text }),
-  });
-}
-
-export function useHint(cardId: string, hint: 1 | 2) {
-  return request<{ hint: string; used: number }>("/api/hint", {
-    method: "POST",
-    body: JSON.stringify({ cardId, hint }),
-  });
-}
-
-export function claimIntercept(cardId: string) {
-  return request<{ ok: boolean; teamId: number }>("/api/intercept", {
-    method: "POST",
-    body: JSON.stringify({ cardId }),
+    body: JSON.stringify({ taskId, selections }),
   });
 }
 

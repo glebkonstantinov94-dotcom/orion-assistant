@@ -1,30 +1,30 @@
 import { useEffect, useState } from "react";
 import { Btn, Panel, TopBar } from "../components/ui";
-import { submitAnswer, useHint, claimIntercept, fmt, type GameState } from "./api";
+import { submitAnswer, fmt, type GameState } from "./api";
 import { useLive } from "./useLive";
 
 function TeamWaiting({ state }: { state: GameState }) {
   const team = state.myTeam;
+  const rulesPhase = state.phase === "rules";
   return (
     <>
       <TopBar
-        kicker="ЭТАП 1 · ОЖИДАНИЕ СТАРТА"
+        kicker="КОНКУРС 1 · ОЖИДАНИЕ"
         title="ИСПРАВЛЕННОМУ ВЕРИТЬ"
         subtitle={`Экипаж «${team?.name || "—"}»`}
         timer="00:00"
-        timerLabel="СТАРТ ПО КОМАНДЕ"
-        total={state.cardsCount}
-        current={1}
+        timerLabel={rulesPhase ? "СЛУШАЙТЕ ПРАВИЛА" : "ЖДЁМ СТАРТ"}
         danger={false}
       />
       <div className="wait-layout">
         <Panel className="wait-main">
-          <div className="label">ТЕКУЩИЙ ЭТАП</div>
+          <div className="label">КОНКУРС</div>
           <div className="wait-stage">01</div>
           <div className="wait-title">«Исправленному верить»</div>
           <div className="wait-copy">
-            Ждите команды администратора. Как только этап начнётся, дело появится
-            на этом экране, а таймер запустится автоматически.
+            {rulesPhase
+              ? "Орион объявляет правила. Старт — по команде оператора. Не закрывайте страницу."
+              : "Ждите команды администратора. Как только конкурс начнётся, на этом экране появится ваш портрет и 10 фактов."}
           </div>
           <div className="wait-meta">
             <div>
@@ -32,30 +32,29 @@ function TeamWaiting({ state }: { state: GameState }) {
               <b>{team?.score ?? 0}</b>
             </div>
             <div>
-              <span className="label">ДЕЛ</span>
-              <b>{state.cardsCount}</b>
+              <span className="label">ФАКТОВ</span>
+              <b>{state.rules.facts}</b>
             </div>
             <div>
               <span className="label">ВРЕМЯ</span>
-              <b>45 с</b>
+              <b>{fmt(state.rules.answerSec)}</b>
             </div>
           </div>
         </Panel>
         <Panel className="wait-side">
-          <div className="label">ПРАВИЛА ЭТАПА</div>
+          <div className="label">ПРАВИЛА КОНКУРСА</div>
           <ul className="wait-rules">
-            <li>Восемь дел, в каждом одна ошибка</li>
-            <li>45 секунд на дело</li>
-            <li>Точное исправление — 3 балла</li>
-            <li>Только место ошибки — 1 балл</li>
-            <li>Подсказка — минус 1 балл</li>
-            <li>Перехват — 30 секунд, 1 балл за место ошибки</li>
-            <li>Последняя карточка — ставка до 3 баллов</li>
+            <li>У каждой команды свой портрет</li>
+            <li>10 фактов, в трёх — ошибки</li>
+            <li>Отметьте ровно 3 ошибочных факта</li>
+            <li>2 минуты на ответ</li>
+            <li>Можно завершить досрочно</li>
+            <li>3 верных — 3 балла; 2 — 2; 1 — −1</li>
+            <li>Ничего не выбрано — −3</li>
           </ul>
           <div className="wait-copy" style={{ marginTop: 12 }}>
-            <b>Перехват</b> — это карточка, которую может забрать любая команда.
-            В первом этапе это седьмая карточка: кто первым нажмёт, тот и отвечает.
-            Это второй шанс, а не штраф.
+            Смотрите на портрет и читайте факты. Ошибка может быть в тексте или в самом
+            изображении — например, в звёздах на погонах, очках или нагрудных знаках.
           </div>
           <div className="wait-divider" />
           <div className="label">ОРИОН</div>
@@ -63,7 +62,7 @@ function TeamWaiting({ state }: { state: GameState }) {
             <div className="assistant-orb" />
             <div>
               <div className="wait-assistant-title">Голос ведущего</div>
-              <div className="muted">Объявляет этапы и правила. Ответы не подсказывает.</div>
+              <div className="muted">Объявляет правила и следит за временем.</div>
             </div>
           </div>
         </Panel>
@@ -72,41 +71,76 @@ function TeamWaiting({ state }: { state: GameState }) {
   );
 }
 
-function TeamCard({ state, timer }: { state: GameState; timer: { remaining: number } }) {
-  const card = state.card;
-  const [selected, setSelected] = useState("");
-  const [text, setText] = useState("");
-  const [hintText, setHintText] = useState<Record<number, string>>({});
+function FactRow({
+  no,
+  text,
+  selected,
+  disabled,
+  onClick,
+}: {
+  no: number;
+  text: string;
+  selected: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`fact-row${selected ? " fact-row--selected" : ""}`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <span className="fact-no">{String(no).padStart(2, "0")}</span>
+      <span className="fact-text">{text}</span>
+      <span className={`fact-check${selected ? " fact-check--on" : ""}`} aria-hidden>
+        {selected ? "✓" : ""}
+      </span>
+    </button>
+  );
+}
+
+function TeamTask({ state, timer }: { state: GameState; timer: { remaining: number } }) {
+  const task = state.myTask;
+  const [selected, setSelected] = useState<number[]>(state.myAnswer?.selections || []);
   const [busy, setBusy] = useState(false);
-  const [hintBusy, setHintBusy] = useState(false);
-  const [interceptBusy, setInterceptBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setSelected("");
-    setText("");
-    setHintText({});
+    setSelected(state.myAnswer?.selections || []);
     setError("");
-  }, [card.id]);
+  }, [task?.id, state.myAnswer?.submittedAt]);
 
-  const answered = !!state.myAnswer;
-  const myId = state.myTeam?.id;
-  const interceptMine = !card.intercept || state.intercept?.teamId === myId;
-  const betMine = !card.bet || state.bet?.teamId === myId;
-  const canAnswer = state.phase === "card" && !answered && interceptMine && betMine;
-  const revealed = state.phase === "reveal";
-  const usedHints = state.myHints || 0;
-  const betTeam = state.teams.find((t) => t.id === state.bet?.teamId);
+  if (!task) {
+    return (
+      <div className="live-loading">
+        Задание ещё не выдано. Ждите команды оператора.
+      </div>
+    );
+  }
 
+  const submitted = Boolean(state.myAnswer);
+  const timeUp = timer.remaining <= 0;
+  const paused = state.phase === "paused" && !timeUp;
+  const locked = submitted || timeUp || paused;
+  const toggle = (n: number) => {
+    if (locked) return;
+    setError("");
+    setSelected((prev) => {
+      if (prev.includes(n)) return prev.filter((x) => x !== n);
+      if (prev.length >= state.rules.choose) return prev;
+      return [...prev, n];
+    });
+  };
   const submit = async () => {
-    if (!selected) {
-      setError("Выберите вариант или поле с ошибкой");
+    if (selected.length === 0) {
+      setError("Выберите хотя бы один факт. Если не выбрать ничего — минус три.");
       return;
     }
     setBusy(true);
     setError("");
     try {
-      await submitAnswer(card.id, selected, text);
+      await submitAnswer(task.id, selected);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось отправить ответ");
     } finally {
@@ -114,185 +148,69 @@ function TeamCard({ state, timer }: { state: GameState; timer: { remaining: numb
     }
   };
 
-  const getHint = async () => {
-    const n = (usedHints + 1) as 1 | 2;
-    setHintBusy(true);
-    setError("");
-    try {
-      const res = await useHint(card.id, n);
-      setHintText((prev) => ({ ...prev, [n]: res.hint }));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Не удалось взять подсказку");
-    } finally {
-      setHintBusy(false);
-    }
-  };
-
-  const takeIntercept = async () => {
-    setInterceptBusy(true);
-    setError("");
-    try {
-      await claimIntercept(card.id);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Не удалось забрать перехват");
-    } finally {
-      setInterceptBusy(false);
-    }
-  };
-
   return (
     <>
       <TopBar
-        kicker={`ЭТАП 1 · ДЕЛО ${card.no} / 08`}
-        title="ИСПРАВЛЕННОМУ ВЕРИТЬ"
-        subtitle={`${card.person.first}${card.person.years ? ` · ${card.person.years}` : ""}`}
+        kicker="КОНКУРС 1 · ИСПРАВЛЕННОМУ ВЕРИТЬ"
+        title="НАЙДИТЕ ТРИ ОШИБКИ"
+        subtitle={`${task.person.first}${task.person.years ? ` · ${task.person.years}` : ""}`}
         timer={fmt(timer.remaining)}
-        timerLabel={revealed ? "РАСКРЫТИЕ" : "ДО КОНЦА ДЕЛА"}
-        total={state.cardsCount}
-        current={state.currentCardIndex + 1}
+        timerLabel={submitted ? "ОТВЕТ ПРИНЯТ" : timeUp ? "ВРЕМЯ ВЫШЛО" : paused ? "ПАУЗА" : "ДО КОНЦА"}
       />
       <div className="case-grid">
         <Panel className="portrait-panel">
-          <img className="live-portrait" src={card.portrait} alt={card.person.name} />
+          <img className="live-portrait" src={task.portrait} alt={task.person.name} />
           <div className="portrait-caption">
-            <span className="label">{card.person.name.toUpperCase()}</span>
-            <span className="label">{card.no} / 08</span>
+            <span className="label">{task.person.name.toUpperCase()}</span>
+            <span className="label">ПОРТРЕТ</span>
           </div>
         </Panel>
 
         <Panel className="case-dossier">
-          <div className="label">КАРТОЧКА · НАЙДИТЕ ОШИБКУ</div>
-          <h1 className="case-name">{card.person.name.toUpperCase()}</h1>
-          <div className="case-sub">{card.role}</div>
+          <div className="label">10 ФАКТОВ · ВЫБЕРИТЕ {state.rules.choose} С ОШИБКОЙ</div>
+          <h1 className="case-name case-name--facts">{task.person.name.toUpperCase()}</h1>
+          <div className="case-sub">{task.role}</div>
 
-          {card.answerMode === "field" ? (
-            <div className="live-fields">
-              {card.fields.map((f) => (
-                <button
-                  key={f.label}
-                  className={`live-field-btn${selected === f.label ? " live-field-btn--selected" : ""}${
-                    revealed && f.error ? " live-field-btn--wrong" : ""
-                  }`}
-                  onClick={() => canAnswer && setSelected(f.label)}
-                  disabled={!canAnswer}
-                >
-                  <span className="label">{f.label}</span>
-                  <span className={`live-field-value${revealed && f.error ? " live-wrong-value" : ""}`}>
-                    {f.value}
-                  </span>
-                  {revealed && f.error && (
-                    <span className="live-correct">верно: {f.correct}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="live-options">
-              {card.options?.map((o) => (
-                <button
-                  key={o.id}
-                  className={`live-option${selected === o.id ? " live-option--selected" : ""}`}
-                  onClick={() => canAnswer && setSelected(o.id)}
-                  disabled={!canAnswer}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="fact-list">
+            {task.facts.map((f) => (
+              <FactRow
+                key={f.no}
+                no={f.no}
+                text={f.text}
+                selected={selected.includes(f.no)}
+                disabled={locked}
+                onClick={() => toggle(f.no)}
+              />
+            ))}
+          </div>
 
-          {card.answerMode === "field" && canAnswer && (
-            <input
-              className="input live-correction"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Напишите правильный вариант…"
-            />
-          )}
-
-          {card.intercept && !state.intercept?.claimed && (
-            <div className="live-hint">
-              <b>Перехват.</b> Карточку может забрать любая команда. На ответ — 30 секунд,
-              1 балл за место ошибки. Если назовёте точную формулировку, жюри может добавить.
-              <div className="live-submit-row">
-                <Btn variant="primary" onClick={takeIntercept} disabled={interceptBusy}>
-                  {interceptBusy ? "Забираем…" : "Забрать перехват"}
-                </Btn>
+          {!submitted && (
+            <div className="fact-footer">
+              <div className={`fact-count${selected.length === state.rules.choose ? " fact-count--full" : ""}`}>
+                Выбрано {selected.length} из {state.rules.choose}
               </div>
-            </div>
-          )}
-          {card.intercept && state.intercept?.claimed && !interceptMine && (
-            <div className="live-error">
-              Перехват забрала команда {state.teams.find((t) => t.id === state.intercept?.teamId)?.name}.
-            </div>
-          )}
-          {card.intercept && state.intercept?.claimed && interceptMine && (
-            <div className="live-hint"><b>Перехват ваш.</b> 30 секунд. Покажите место ошибки.</div>
-          )}
-          {card.bet && !state.bet?.teamId && (
-            <div className="live-error">Ставка ещё не объявлена. Ждите команды жюри.</div>
-          )}
-          {card.bet && state.bet?.teamId && !betMine && (
-            <div className="live-error">
-              Ставка у команды {betTeam?.name || state.bet.teamId}. Отвечает только она.
-            </div>
-          )}
-          {card.bet && betMine && state.bet?.teamId === myId && (
-            <div className="live-hint">
-              <b>Ваша ставка: {state.bet?.amount}.</b> Победа удваивает, ошибка забирает.
-            </div>
-          )}
-
-          {canAnswer && (
-            <>
-              {!selected && (
-                <div className="live-select-hint">Сначала нажмите на поле или вариант с ошибкой</div>
+              {!timeUp && !paused && (
+                <Btn variant="primary" onClick={submit} disabled={busy || selected.length === 0}>
+                  {busy ? "Отправка…" : "Завершить"}
+                </Btn>
               )}
-              <div className="live-submit-row">
-                <Btn variant="primary" onClick={submit} disabled={busy}>
-                  {busy ? "Отправка…" : card.bet ? "Ответить на ставку" : card.intercept ? "Отправить перехват" : "Отправить ответ"}
-                </Btn>
-                {usedHints < 2 && (
-                  <Btn className="btn--sm" onClick={getHint} disabled={hintBusy}>
-                    {hintBusy ? "…" : `Подсказка ${usedHints + 1} (−1)`}
-                  </Btn>
-                )}
-              </div>
-            </>
+            </div>
           )}
 
-          {[1, 2].map((n) => {
-            const textHint = hintText[n] || (n === 1 ? card.hint1 : card.hint2);
-            return textHint ? <div className="live-hint" key={n}>{textHint}</div> : null;
-          })}
           {error && <div className="live-error">{error}</div>}
 
-          {answered && (
+          {submitted && (
             <div className="live-result">
-              <span className="label">
-                {card.bet ? "СТАВКА" : card.intercept ? "ПЕРЕХВАТ" : "ОТВЕТ ПРИНЯТ"}
-              </span>
-              <b>
-                {card.bet
-                  ? state.myAnswer?.correct
-                    ? `+${(state.bet?.amount || 0) * 2}`
-                    : `−${state.bet?.amount || 0}`
-                  : `${state.myAnswer?.score} / ${card.intercept ? 1 : 3}`}
-              </b>
-              <span className="muted">
-                {state.myAnswer?.status === "auto"
-                  ? "проверено автоматически"
-                  : "проверено жюри"}
-                {usedHints > 0 ? ` · подсказки: −${usedHints}` : ""}
-              </span>
+              <span className="label">ОТВЕТ ПРИНЯТ</span>
+              <b>{state.myAnswer?.selections.map((n) => String(n).padStart(2, "0")).join(" · ")}</b>
+              <span className="muted">Ждите результаты конкурса.</span>
             </div>
           )}
-
-          {revealed && (
-            <div className="why">
-              <div className="label">ПОЧЕМУ</div>
-              <div className="value">{card.reveal}</div>
-            </div>
+          {!submitted && timeUp && (
+            <div className="live-error">Время вышло. Ответ не отправлен — за конкурс будет −3.</div>
+          )}
+          {!submitted && paused && (
+            <div className="live-hint">Пауза. Ответы временно недоступны — ждите команды оператора.</div>
           )}
         </Panel>
       </div>
@@ -301,32 +219,61 @@ function TeamCard({ state, timer }: { state: GameState; timer: { remaining: numb
 }
 
 function TeamResults({ state }: { state: GameState }) {
-  const teams = [...state.teams].sort((a, b) => b.stageScore - a.stageScore);
-  const max = Math.max(1, ...teams.map((t) => t.stageScore));
-  const eliminated = state.eliminatedTeamId ?? teams[teams.length - 1]?.id;
+  const result = state.myResult;
+  const task = result?.task || state.myTask;
+  if (!result || !task) {
+    return (
+      <div className="live-loading">
+        Результаты ещё не готовы. Ждите команды оператора.
+      </div>
+    );
+  }
+  const portrait = task.portraitOriginal || task.portrait;
+  const selections = result.selections || [];
   return (
     <>
       <TopBar
-        kicker="ИТОГИ ЭТАПА 1"
-        title="ТАБЛО ЭКИПАЖЕЙ"
-        subtitle="Экипаж с меньшим результатом покидает экспедицию"
+        kicker="КОНКУРС 1 · РЕЗУЛЬТАТ"
+        title="ИСПРАВЛЕННОМУ ВЕРИТЬ"
+        subtitle={`Экипаж «${state.myTeam?.name || "—"}»`}
         right={<div className="score-ghost">01</div>}
       />
-      <div className="score-rows">
-        {teams.map((t, i) => (
-          <div key={t.id} className={`score-row${t.id === eliminated ? " score-row--elim" : ""}`}>
-            <div className="score-rank">{String(i + 1).padStart(2, "0")}</div>
-            <div className="score-name">{t.name}</div>
-            <div className="score-total">
-              <b>{t.stageScore}</b>
-              <span className="label">ЭТАП</span>
-            </div>
-            <div className="score-bar">
-              <i style={{ width: `${(t.stageScore / max) * 100}%` }} />
-            </div>
-            <div className="score-note">{t.id === eliminated ? "ПОКИДАЕТ ЭКСПЕДИЦИЮ" : ""}</div>
+      <div className="case-grid">
+        <Panel className="portrait-panel">
+          <img className="live-portrait" src={portrait} alt={task.person.name} />
+          <div className="portrait-caption">
+            <span className="label">{task.person.name.toUpperCase()}</span>
+            <span className="label">{task.portraitOriginal ? "ОРИГИНАЛ" : "ПОРТРЕТ"}</span>
           </div>
-        ))}
+        </Panel>
+        <Panel className="case-dossier">
+          <div className="label">ВАШ РЕЗУЛЬТАТ</div>
+          <div className="team-result-score">
+            <b>{result.score > 0 ? `+${result.score}` : result.score}</b>
+            <span className="label">БАЛЛОВ ЗА КОНКУРС</span>
+            <span className="muted">место {result.place} из {state.teams.length}</span>
+          </div>
+          <div className="team-result-grid">
+            <div>
+              <div className="label">ВАШИ ОТВЕТЫ</div>
+              <div className="value">
+                {selections.length
+                  ? selections.map((n) => String(n).padStart(2, "0")).join(" · ")
+                  : "—"}
+              </div>
+            </div>
+            <div>
+              <div className="label">ВЕРНЫЕ ОТВЕТЫ</div>
+              <div className="value gold">
+                {result.errors?.map((n) => String(n).padStart(2, "0")).join(" · ")}
+              </div>
+            </div>
+          </div>
+          <div className="why">
+            <div className="label">РАЗБОР</div>
+            <div className="value">{task.reveal}</div>
+          </div>
+        </Panel>
       </div>
     </>
   );
@@ -342,12 +289,12 @@ export function TeamLive() {
       <div className={`live-connection${connected ? "" : " live-connection--off"}`}>
         {connected ? "НА СВЯЗИ" : "НЕТ СВЯЗИ"}
       </div>
-      {state.phase === "waiting" ? (
+      {state.phase === "waiting" || state.phase === "rules" ? (
         <TeamWaiting state={state} />
       ) : state.phase === "results" ? (
         <TeamResults state={state} />
       ) : (
-        <TeamCard state={state} timer={timer} />
+        <TeamTask state={state} timer={timer} />
       )}
     </>
   );
