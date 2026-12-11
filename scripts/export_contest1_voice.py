@@ -103,6 +103,19 @@ def main():
         json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
+    interludes_src = ROOT / "docs" / "11-voice-interludes.md"
+    if interludes_src.exists():
+        shutil.copy2(interludes_src, OUT / "interludes.md")
+
+    inter_src = ROOT / "server" / "public" / "voice" / "interludes"
+    inter_dst = OUT / "interludes"
+    inter_rows = []
+    if inter_src.exists():
+        (inter_dst / "audio").mkdir(parents=True, exist_ok=True)
+        for p in sorted(inter_src.glob("*.mp3")):
+            shutil.copy2(p, inter_dst / "audio" / p.name)
+            inter_rows.append((p.stem, round(duration(p), 2)))
+
     lines = [
         "# Озвучка конкурса 1 · «Исправленному верить»",
         "",
@@ -138,13 +151,20 @@ def main():
         "## Дополнительные материалы",
         "",
         "В папке есть `interludes.md` — дополнительные реплики, анекдоты и факты",
-        "для пауз, пока жюри проверяет ответы. Это тексты, аудио для них пока нет.",
+        "для пауз, пока жюри проверяет ответы. Озвучка — в `interludes/audio/`.",
     ]
+    if inter_rows:
+        ilines = [
+            "# Озвучка дополнительных реплик",
+            "",
+            "| ID | Файл | Длительность |",
+            "|---|---|---|",
+        ]
+        for cid, dur in inter_rows:
+            ilines.append(f"| `{cid}` | `audio/{cid}.mp3` | {dur:.2f} с |")
+        (inter_dst / "manifest.md").write_text("\n".join(ilines) + "\n", encoding="utf-8")
     (OUT / "manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    interludes_src = ROOT / "docs" / "11-voice-interludes.md"
-    if interludes_src.exists():
-        shutil.copy2(interludes_src, OUT / "interludes.md")
 
     readme = f"""# Озвучка конкурса 1
 
@@ -153,7 +173,9 @@ def main():
 - `audio/` — 19 MP3-файлов.
 - `manifest.md` — порядок, блоки, тексты, длительности.
 - `profile.json` — параметры голоса и список файлов.
-- `interludes.md` — дополнительные реплики, анекдоты и факты (пока текстом, без озвучки).
+- `interludes.md` — тексты дополнительных реплик, анекдотов и фактов.
+- `interludes/audio/` — озвучка этих реплик (если уже сгенерирована).
+- `interludes/manifest.md` — список и длительности.
 
 Голос: Edge TTS Dmitry, вариант 02.
 Настройки: pitch −8 Гц; `c1_open_01` — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo и combining acute.
