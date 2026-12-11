@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собрать папку с озвучкой конкурса 1 для отправки/Яндекс Диска."""
+"""Собрать выгрузку озвучки: конкурс 1 + служебные реплики + анекдоты."""
 
 import json
 import shutil
@@ -8,51 +8,19 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "voiceover" / "script" / "contest1.json"
-APP_VOICE = ROOT / "server" / "public" / "voice" / "stage1"
 OUT = ROOT / "voiceover" / "export" / "contest1-2026-12-11"
 ZIP = OUT.with_suffix(".zip")
 
-DONE_FILE = ROOT / "voiceover" / "approved-dmitry-raw" / ".direct-done.json"
-if DONE_FILE.exists():
-    try:
-        DIRECT = set(json.loads(DONE_FILE.read_text(encoding="utf-8")))
-    except Exception:
-        DIRECT = {"c1_open_01"}
-else:
-    DIRECT = {"c1_open_01"}
+CONTEST_SCRIPT = ROOT / "voiceover" / "script" / "contest1.json"
+INTER_SCRIPT = ROOT / "voiceover" / "script" / "interludes.json"
+CONTEST_PROFILE = ROOT / "voiceover" / "approved-dmitry-raw" / "contest1-profile.json"
+APP_CONTEST = ROOT / "server" / "public" / "voice" / "stage1"
+APP_INTER = ROOT / "server" / "public" / "voice" / "interludes"
 
-ORDER = [
-    "c1_open_01", "c1_open_02", "c1_open_03", "c1_open_04",
-    "c1_open_05", "c1_open_06", "c1_open_07",
-    "c1_rules_01", "c1_rules_02", "c1_rules_03",
-    "c1_start",
-    "c1_time_60", "c1_time_30", "c1_time_10", "c1_timeup",
-    "c1_results_01", "c1_results_02", "c1_results_03",
-    "c1_transition",
-]
-
-BLOCKS = {
-    "c1_open_01": "Открытие · приветствие",
-    "c1_open_02": "Открытие · Орион о себе",
-    "c1_open_03": "Открытие · экипажи",
-    "c1_open_04": "Открытие · обзор",
-    "c1_open_05": "Открытие · портреты",
-    "c1_open_06": "Открытие · общие правила",
-    "c1_open_07": "Открытие · переход к конкурсу",
-    "c1_rules_01": "Правила конкурса 1",
-    "c1_rules_02": "Правила конкурса 1 · оценка",
-    "c1_rules_03": "Правила конкурса 1 · приготовиться",
-    "c1_start": "Старт",
-    "c1_time_60": "Таймер · 1 минута",
-    "c1_time_30": "Таймер · 30 секунд",
-    "c1_time_10": "Таймер · 10 секунд",
-    "c1_timeup": "Таймер · время вышло",
-    "c1_results_01": "Результаты · начало",
-    "c1_results_02": "Результаты · таблица",
-    "c1_results_03": "Результаты · на что смотреть",
-    "c1_transition": "Переход к конкурсу 2",
-}
+DIR_CONTEST = OUT / "01_Конкурс_1_Исправленному_верить"
+DIR_SERVICE = OUT / "02_Служебные_реплики"
+DIR_JOKES = OUT / "03_Анекдоты"
+DIR_FACTS = OUT / "04_Факты"
 
 
 def duration(path: Path) -> float:
@@ -63,124 +31,122 @@ def duration(path: Path) -> float:
     return float(r.stdout.strip() or 0)
 
 
-def main():
-    data = json.loads(SCRIPT.read_text(encoding="utf-8"))
-    by_id = {c["id"]: c for c in data["script"]}
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "audio").mkdir(exist_ok=True)
+def write_manifest(folder: Path, title: str, rows: list[tuple[str, str, float]]):
+    lines = [f"# {title}", "", "| ID | Файл | Длительность |", "|---|---|---|"]
+    for cid, file, dur in rows:
+        lines.append(f"| `{cid}` | `{file}` | {dur:.2f} с |")
+    (folder / "manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    rows = []
-    for cid in ORDER:
-        src = APP_VOICE / f"{cid}.mp3"
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    for d in (DIR_CONTEST, DIR_SERVICE, DIR_JOKES, DIR_FACTS):
+        d.mkdir(parents=True, exist_ok=True)
+
+    contest = json.loads(CONTEST_SCRIPT.read_text(encoding="utf-8"))
+    inter = json.loads(INTER_SCRIPT.read_text(encoding="utf-8"))
+    cby = {c["id"]: c for c in contest["script"]}
+    iby = {c["id"]: c for c in inter["script"]}
+    proc = {}
+    if CONTEST_PROFILE.exists():
+        try:
+            p = json.loads(CONTEST_PROFILE.read_text(encoding="utf-8"))
+            proc = {x["id"]: x.get("processing", "direct Edge") for x in p.get("items", [])}
+        except Exception:
+            pass
+
+    contest_rows = []
+    for cid, cue in cby.items():
+        src = APP_CONTEST / f"{cid}.mp3"
         if not src.exists():
             raise SystemExit(f"нет файла: {src}")
-        dst = OUT / "audio" / f"{cid}.mp3"
-        shutil.copy2(src, dst)
-        rows.append({
-            "id": cid,
-            "file": f"audio/{cid}.mp3",
-            "block": BLOCKS.get(cid, ""),
-            "text": by_id[cid]["text"],
-            "duration": round(duration(src), 2),
-            "processing": "direct Edge" if cid in DIRECT else "rubberband",
-        })
+        shutil.copy2(src, DIR_CONTEST / f"{cid}.mp3")
+        contest_rows.append((cid, f"{cid}.mp3", duration(src)))
+    write_manifest(DIR_CONTEST, "01. Конкурс 1 · Исправленному верить", contest_rows)
 
-    profile = {
-        "project": "Орион · Царь горы 2.0",
-        "contest": "Конкурс 1 · Исправленному верить",
-        "approved": "dmitry_02_no_marks",
-        "approved_at": "2026-12-11",
-        "voice": "Edge TTS ru-RU-DmitryNeural",
-        "settings": (
-            "pitch -8Hz; все реплики — прямой Edge без time-stretch"
-            if len(DIRECT) == 19
-            else "pitch -8Hz; c1_open_01 — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo; без combining acute"
-        ),
-        "files": len(rows),
-        "items": rows,
-    }
-    (OUT / "profile.json").write_text(
-        json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    service_rows = []
+    joke_rows = []
+    fact_texts = []
+    for cid, cue in iby.items():
+        if cid.startswith("gen_"):
+            src = APP_INTER / f"{cid}.mp3"
+            if src.exists():
+                shutil.copy2(src, DIR_SERVICE / f"{cid}.mp3")
+                service_rows.append((cid, f"{cid}.mp3", duration(src)))
+        elif cid.startswith("joke_"):
+            if cue.get("approved", False):
+                src = APP_INTER / f"{cid}.mp3"
+                if src.exists():
+                    shutil.copy2(src, DIR_JOKES / f"{cid}.mp3")
+                    joke_rows.append((cid, f"{cid}.mp3", duration(src)))
+        elif cid.startswith("fact_"):
+            fact_texts.append((cid, cue.get("text", "")))
+
+    write_manifest(DIR_SERVICE, "02. Служебные реплики", service_rows)
+    write_manifest(DIR_JOKES, "03. Анекдоты", joke_rows)
+
+    fact_lines = [
+        "# 04. Факты",
+        "",
+        "Пока **не озвучены**: ждут утверждения на кафедре.",
+        "После утверждения сюда будут добавлены MP3.",
+        "",
+        "| ID | Текст |",
+        "|---|---|",
+    ]
+    for cid, text in fact_texts:
+        fact_lines.append(f"| `{cid}` | {text} |")
+    (DIR_FACTS / "facts.md").write_text("\n".join(fact_lines) + "\n", encoding="utf-8")
 
     interludes_src = ROOT / "docs" / "11-voice-interludes.md"
     if interludes_src.exists():
         shutil.copy2(interludes_src, OUT / "interludes.md")
 
-    inter_src = ROOT / "server" / "public" / "voice" / "interludes"
-    inter_dst = OUT / "interludes"
-    inter_rows = []
-    if inter_src.exists():
-        (inter_dst / "audio").mkdir(parents=True, exist_ok=True)
-        for p in sorted(inter_src.glob("*.mp3")):
-            shutil.copy2(p, inter_dst / "audio" / p.name)
-            inter_rows.append((p.stem, round(duration(p), 2)))
-
-    lines = [
-        "# Озвучка конкурса 1 · «Исправленному верить»",
+    root_lines = [
+        "# Озвучка · конкурс 1 и дополнительные реплики",
         "",
         "Голос: **Edge TTS Dmitry** (`ru-RU-DmitryNeural`), вариант 02.",
-        (
-            "Настройки: pitch −8 Гц; все реплики — прямой Edge без time-stretch."
-            if len(DIRECT) == 19
-            else "Настройки: pitch −8 Гц; `c1_open_01` — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo и combining acute."
-        ),
+        "Прямой Edge, pitch −8 Гц, без time-stretch и без combining acute.",
         "",
-        "## Файлы",
+        "| Папка | Что внутри | Файлов |",
+        "|---|---|---|",
+        f"| `{DIR_CONTEST.name}/` | конкурс 1, 19 реплик | {len(contest_rows)} |",
+        f"| `{DIR_SERVICE.name}/` | служебные реплики | {len(service_rows)} |",
+        f"| `{DIR_JOKES.name}/` | утверждённые анекдоты | {len(joke_rows)} |",
+        f"| `{DIR_FACTS.name}/` | факты, пока текстом | 0 аудио |",
         "",
-        "| № | Файл | Блок | Обработка | Длительность |",
-        "|---|---|---|---|---|",
+        "В каждой папке — свой `manifest.md` с ID, файлами и длительностями.",
+        "",
+        "`interludes.md` — тексты всех реплик, анекдотов и фактов.",
     ]
-    for i, r in enumerate(rows, 1):
-        lines.append(f"| {i:02d} | `{r['file']}` | {r['block']} | {r['processing']} | {r['duration']:.2f} с |")
-    lines += [
-        "",
-        "## Тексты",
-        "",
-    ]
-    for r in rows:
-        lines += [f"### `{r['id']}` · {r['block']}", "", f"> {r['text']}", ""]
-    lines += [
-        "## Примечания",
-        "",
-        "- Название «Царь горы» в озвучке не произносится: остаётся на экране.",
-        "- В озвучке «компьютер» вместо «ноутбук» — на экране остаётся «ноутбук».",
-        "- Это сделано из-за особенностей ударения Edge TTS; не возвращайте эти слова без проверки.",
-        "- Файлы можно слушать по порядку из таблицы; это сценарий конкурса 1.",
-        "",
-        "## Дополнительные материалы",
-        "",
-        "В папке есть `interludes.md` — дополнительные реплики, анекдоты и факты",
-        "для пауз, пока жюри проверяет ответы. Озвучка — в `interludes/audio/`.",
-    ]
-    if inter_rows:
-        ilines = [
-            "# Озвучка дополнительных реплик",
-            "",
-            "| ID | Файл | Длительность |",
-            "|---|---|---|",
-        ]
-        for cid, dur in inter_rows:
-            ilines.append(f"| `{cid}` | `audio/{cid}.mp3` | {dur:.2f} с |")
-        (inter_dst / "manifest.md").write_text("\n".join(ilines) + "\n", encoding="utf-8")
-    (OUT / "manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT / "manifest.md").write_text("\n".join(root_lines) + "\n", encoding="utf-8")
 
+    profile = {
+        "project": "Орион · Царь горы 2.0",
+        "voice": "Edge TTS ru-RU-DmitryNeural",
+        "settings": "pitch -8Hz, прямой Edge, без time-stretch, без combining acute",
+        "folders": {
+            DIR_CONTEST.name: len(contest_rows),
+            DIR_SERVICE.name: len(service_rows),
+            DIR_JOKES.name: len(joke_rows),
+            DIR_FACTS.name: 0,
+        },
+    }
+    (OUT / "profile.json").write_text(json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    readme = f"""# Озвучка конкурса 1
+    readme = f"""# Озвучка Ориона
 
 Папка: `{OUT}`
 
-- `audio/` — 19 MP3-файлов.
-- `manifest.md` — порядок, блоки, тексты, длительности.
-- `profile.json` — параметры голоса и список файлов.
-- `interludes.md` — тексты дополнительных реплик, анекдотов и фактов.
-- `interludes/audio/` — озвучка этих реплик (если уже сгенерирована).
-- `interludes/manifest.md` — список и длительности.
+- `01_Конкурс_1_Исправленному_верить/` — 19 реплик конкурса 1.
+- `02_Служебные_реплики/` — 22 служебные реплики.
+- `03_Анекдоты/` — 10 утверждённых анекдотов.
+- `04_Факты/` — факты текстом, аудио пока нет.
+- `interludes.md` — тексты дополнительных реплик, шуток и фактов.
+- `manifest.md` — общая сводка.
 
-Голос: Edge TTS Dmitry, вариант 02.
-Настройки: pitch −8 Гц; `c1_open_01` — прямой Edge; остальные — rubberband до 105 слов/мин; без atempo и combining acute.
-
-Архив для загрузки: `{ZIP}`
+Архив: `{ZIP}`
 """
     (OUT / "README.md").write_text(readme, encoding="utf-8")
 
@@ -193,7 +159,7 @@ def main():
 
     print(f"Папка: {OUT}")
     print(f"Архив: {ZIP}")
-    print(f"Файлов: {len(rows)}")
+    print(f"Конкурс 1: {len(contest_rows)}; служебные: {len(service_rows)}; анекдоты: {len(joke_rows)}; факты: {len(fact_texts)} текстом")
 
 
 if __name__ == "__main__":

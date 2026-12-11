@@ -17,7 +17,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from generate_dmitry_voice import ffprobe_duration, to_wav, trim_edges, words  # noqa: E402
+from generate_dmitry_voice import (  # noqa: E402
+    concat_files,
+    ffprobe_duration,
+    make_silence,
+    to_wav,
+    trim_edges,
+    words,
+)
 
 SCRIPT = ROOT / "voiceover" / "script" / "interludes.json"
 OUT = ROOT / "voiceover" / "approved-dmitry-raw" / "interludes"
@@ -27,6 +34,13 @@ PROFILE = ROOT / "voiceover" / "approved-dmitry-raw" / "interludes-profile.json"
 VOICE = "ru-RU-DmitryNeural"
 RATE = "+0%"
 PITCH = "-8Hz"
+PAUSE_JOBS = {
+    "joke_11": (
+        "На олимпиаде по патфизиологии шпаргалку можно.",
+        "Нельзя только объяснить, почему у вас дрожат руки, когда вы её достаёте.",
+        0.8,
+    ),
+}
 
 
 def load_done():
@@ -49,6 +63,26 @@ async def synth(text, dst):
         async for chunk in c.stream():
             if chunk["type"] == "audio":
                 f.write(chunk["data"])
+
+
+def build_pause(cid, work):
+    a, b, pause = PAUSE_JOBS[cid]
+    files = []
+    for i, text in enumerate((a, b)):
+        mp3 = work / f"part{i}.edge.mp3"
+        wav = work / f"part{i}.wav"
+        clean = work / f"part{i}.clean.wav"
+        asyncio.run(synth(text, mp3))
+        to_wav(mp3, wav)
+        trim_edges(wav, clean)
+        files.append(clean)
+    sil = work / "pause.wav"
+    make_silence(sil, pause)
+    combined = work / "combined.wav"
+    concat_files([files[0], sil, files[1]], combined)
+    encode(combined, OUT / f"{cid}.mp3")
+    shutil.copy2(OUT / f"{cid}.mp3", APP / f"{cid}.mp3")
+    return ffprobe_duration(OUT / f"{cid}.mp3")
 
 
 def encode(clean, mp3):
@@ -85,16 +119,20 @@ def main():
         ok = False
         for attempt in range(1, 11):
             try:
-                asyncio.run(synth(text, edge_mp3))
-                if edge_mp3.stat().st_size < 1000:
-                    raise RuntimeError("пустой файл")
-                to_wav(edge_mp3, wav)
-                trim_edges(wav, clean)
-                encode(clean, OUT / f"{cid}.mp3")
-                shutil.copy2(OUT / f"{cid}.mp3", APP / f"{cid}.mp3")
+                if cid in PAUSE_JOBS:
+                    dur = build_pause(cid, work)
+                else:
+                    asyncio.run(synth(text, edge_mp3))
+                    if edge_mp3.stat().st_size < 1000:
+                        raise RuntimeError("пустой файл")
+                    to_wav(edge_mp3, wav)
+                    trim_edges(wav, clean)
+                    encode(clean, OUT / f"{cid}.mp3")
+                    shutil.copy2(OUT / f"{cid}.mp3", APP / f"{cid}.mp3")
+                    dur = ffprobe_duration(OUT / f"{cid}.mp3")
                 done.add(cid)
                 save_done(done)
-                print(f"ok {cid} {ffprobe_duration(OUT / f'{cid}.mp3'):.2f}s", flush=True)
+                print(f"ok {cid} {dur:.2f}s", flush=True)
                 ok = True
                 break
             except Exception as e:
