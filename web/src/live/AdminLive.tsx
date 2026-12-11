@@ -17,6 +17,7 @@ export function AdminLive() {
   const { state, timer } = useLive();
   const [cueId, setCueId] = useState("");
   const [scoreTeamId, setScoreTeamId] = useState<number | "">("");
+  const [viewTeamId, setViewTeamId] = useState<number | null>(null);
 
   if (!state) return <div className="live-loading">Подключение к серверу…</div>;
 
@@ -29,6 +30,9 @@ export function AdminLive() {
   };
   const answerOf = (teamId: number) => answers.find((a) => a.teamId === teamId);
   const submittedCount = answers.filter((a) => a.submittedAt).length;
+  const viewTeam = state.teams.find((t) => t.id === viewTeamId);
+  const viewTask = viewTeamId ? taskOf(viewTeamId) : undefined;
+  const viewAnswer = viewTeamId ? answerOf(viewTeamId) : undefined;
 
   const cues = state.voiceCatalog
     ? Array.from(
@@ -78,7 +82,7 @@ export function AdminLive() {
             {state.teams.map((t) => {
               const a = answerOf(t.id);
               return (
-                <div key={t.id} className="admin-team">
+                <div key={t.id} className="admin-team" onClick={() => setViewTeamId(t.id)} title="Показать задание">
                   <span className="admin-team-n">{String(t.id).padStart(2, "0")}</span>
                   <div className="admin-team-main">
                     <div className="admin-team-name">{t.name}</div>
@@ -116,13 +120,25 @@ export function AdminLive() {
               </span>
             </div>
 
+            <div className="admin-scenario">
+              <span className={state.phase === "waiting" ? "on" : ""}>1. Открытие</span>
+              <span className={state.phase === "rules" ? "on" : ""}>2. Правила</span>
+              <span className={state.phase === "answering" || state.phase === "paused" ? "on" : ""}>3. Старт</span>
+              <span className={state.phase === "results" ? "on" : ""}>4. Итоги</span>
+              <span className="off">5. Конкурс 2 — в разработке</span>
+            </div>
+            <div className="admin-scenario-note">
+              Конкурс 1 — один этап: все 8 команд отвечают одновременно, переключения карточек нет.
+              Нажми на команду в списке или в таблице, чтобы увидеть её задание, выбранные факты и ошибки.
+            </div>
+
             <div className="admin-controls">
               <Btn onClick={() => act("opening")} disabled={state.phase === "results"}>Открытие</Btn>
               <Btn onClick={() => act("rules")} disabled={state.phase === "results"}>Правила</Btn>
               <Btn variant="primary" onClick={() => act("start")} disabled={state.phase === "results"}>Старт</Btn>
               <Btn onClick={() => act("pause")}>Пауза</Btn>
               <Btn onClick={() => act("resume")}>Продолжить</Btn>
-              <Btn onClick={() => act("finish")}>Результаты</Btn>
+              <Btn onClick={() => act("finish")}>Итоги конкурса 1</Btn>
             </div>
             <div className="admin-controls admin-controls--tight">
               <Btn className="btn--sm" onClick={() => act("cue", { id: "c1_time_60" })}>1:00</Btn>
@@ -152,7 +168,7 @@ export function AdminLive() {
                 const task = taskOf(t.id);
                 const a = answerOf(t.id);
                 return (
-                  <div className="admin-table-row" key={t.id}>
+                  <div className="admin-table-row" key={t.id} onClick={() => setViewTeamId(t.id)} title="Показать задание">
                     <span>{t.name}</span>
                     <span>{task?.person.name || "—"}</span>
                     <span>
@@ -265,6 +281,57 @@ export function AdminLive() {
           </Panel>
         </div>
       </div>
+
+      {viewTeamId && viewTeam && viewTask && (
+        <div className="admin-modal-backdrop" onClick={() => setViewTeamId(null)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal-head">
+              <div>
+                <div className="label">ЗАДАНИЕ КОМАНДЫ</div>
+                <div className="admin-modal-title">
+                  {viewTeam.name} · {viewTask.person.name}
+                </div>
+              </div>
+              <Btn className="btn--sm" onClick={() => setViewTeamId(null)}>Закрыть</Btn>
+            </div>
+            <div className="admin-modal-body">
+              <div className="admin-modal-portrait">
+                <img src={viewTask.portrait} alt={viewTask.person.name} />
+                <div className="label">ПОРТРЕТ КОМАНДЫ</div>
+                {viewTask.portraitOriginal && (
+                  <>
+                    <img className="admin-modal-original" src={viewTask.portraitOriginal} alt="Оригинал" />
+                    <div className="label">ОРИГИНАЛ</div>
+                  </>
+                )}
+              </div>
+              <div className="admin-modal-facts">
+                {viewTask.facts.map((f) => {
+                  const isError = viewTask.errors?.includes(f.no);
+                  const isSelected = viewAnswer?.selections.includes(f.no);
+                  return (
+                    <div
+                      key={f.no}
+                      className={`admin-modal-fact${isError ? " admin-modal-fact--error" : ""}${isSelected ? " admin-modal-fact--selected" : ""}`}
+                    >
+                      <span className="no">{String(f.no).padStart(2, "0")}</span>
+                      <span className="text">{f.text}</span>
+                      <span className="badges">
+                        {isError && <span className="admin-badge admin-badge--error">ошибка</span>}
+                        {isSelected && <span className="admin-badge admin-badge--selected">выбрано</span>}
+                      </span>
+                    </div>
+                  );
+                })}
+                <div className="admin-modal-reveal">
+                  <div className="label">РАЗБОР</div>
+                  <div>{viewTask.reveal}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

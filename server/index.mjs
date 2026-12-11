@@ -231,7 +231,7 @@ const publicState = (role, teamId) => {
   if (role === "admin") {
     return {
       ...base,
-      tasks: CONTENT.tasks,
+      tasks: CONTENT.tasks.map((t) => sanitizeTask(t, true)),
       assignments: state.assignments,
       answers: Object.values(state.answers),
       results: computeResults(),
