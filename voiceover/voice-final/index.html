@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Орион · финальное утверждение голоса</title>
+<style>
+:root{--bg:#03060d;--panel:#0c1626;--line:#26344d;--gold:#e8b85c;--cyan:#7ad8e8;--text:#eef3fb;--muted:#9aa8bf}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(900px 600px at 70% 0%,#0c1b2f,#03060d 60%);color:var(--text);font:15px/1.5 "Noto Sans",Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 24px 90px}
+h1{font:700 34px/1.1 Montserrat,Arial;margin:0 0 8px} h2{font:700 20px/1.2 Montserrat,Arial;color:var(--gold);margin:28px 0 8px}
+p{color:var(--muted)} .note{border-left:3px solid var(--gold);background:rgba(232,184,92,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;color:#d9e2f0}
+.card{background:linear-gradient(180deg,rgba(13,24,42,.95),rgba(7,14,27,.9));border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.card.good{border-color:rgba(232,184,92,.55)} .name{font:700 18px Montserrat,Arial} .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.meta{font:600 11px "Noto Sans Mono",monospace;color:var(--cyan);margin-top:6px} audio{width:100%;margin-top:12px;filter:invert(.92) hue-rotate(180deg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Финальное утверждение голоса</h1>
+<div class="note"><b>Утверждено: вариант 02.</b> Голос и pitch — из этого теста. В полном пакете темп нормализован до <b>105 слов/мин</b>, чтобы длинные реплики не ускорялись до 149 слов/мин.</div>
+<p>Одна и та же фраза. Сравните эталон и три варианта синтеза. Нужен один голос на весь вечер.</p>
+
+<div class="card good">
+  <div class="name">01 · Эталон из voiceover/samples/01_dmitry</div>
+  <div class="sub">Edge TTS Dmitry, без обработки. Это тот образец, на который вы указали.</div>
+  <div class="meta">10,75 с · 95 слов/мин · F0 ≈ 104 Гц</div>
+  <audio controls preload="none" src="01_reference.mp3"></audio>
+</div>
+
+<div class="card good">
+  <div class="name">02 · Текущий Edge Dmitry, без меток, темп +18%, pitch −8 Гц</div>
+  <div class="sub">Ближе всего к эталону по длительности и высоте. Метки ударения не используются — значит, без «ориоэн» и «секундоэ».</div>
+  <div class="meta">10,87 с · ≈95 слов/мин · F0 ≈ 104–106 Гц</div>
+  <audio controls preload="none" src="02_plain_matched.mp3"></audio>
+</div>
+
+<div class="card">
+  <div class="name">03 · Текущий Edge Dmitry, без меток, обычный темп</div>
+  <div class="sub">Так звучал новый «исходник» до подгонки. Медленнее и выше эталона — отсюда ощущение другого голоса.</div>
+  <div class="meta">12,82 с · ≈80 слов/мин · F0 ≈ 109 Гц</div>
+  <audio controls preload="none" src="03_plain_current.mp3"></audio>
+</div>
+
+<div class="card">
+  <div class="name">04 · Текущий Edge Dmitry с метками ударения</div>
+  <div class="sub">Именно этот вариант даёт «ориоэн» и «секундоэ»: метка читается как лишний звук. Не рекомендую.</div>
+  <div class="meta">11,42 с · F0 ≈ 104 Гц</div>
+  <audio controls preload="none" src="04_marked_matched.mp3"></audio>
+</div>
+
+<div class="note">
+  <b>Рекомендация:</b> вариант <b>02</b> — текущий Edge Dmitry без меток, с темпом +18% и pitch −8 Гц.
+  Если он на слух совпадает с эталоном — утверждаем его и перегенерируем все реплики этапа 1 заново:
+  без combining acute, с pitch −8 Гц и темпом 105 слов/мин. Если тембр всё равно чужой — придётся использовать
+  старые записи / клонирование голоса, потому что облачный Dmitry изменился.
+</div>
+</div>
+</body>
+</html>

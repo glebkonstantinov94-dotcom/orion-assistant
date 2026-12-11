@@ -4,7 +4,8 @@
 
 ## Статус
 
-- Утверждённый голос: **Edge TTS Dmitry, исходник** (`ru-RU-DmitryNeural`).
+- Утверждённый голос: **Edge TTS Dmitry, вариант 02** (`ru-RU-DmitryNeural`).
+  Без меток ударения, темп 105 слов/мин, pitch −8 Гц, без тембровой обработки.
 - Профиль 04 Edge Host **отклонён**; `approved/` — архив.
 - Утверждённый пакет этапа 1: `approved-dmitry-raw/`.
 - Piper Ruslan — архив, в приложении не используется.
@@ -20,7 +21,8 @@
 - `audio/dmitry/` — существующие WAV Edge TTS Dmitry.
 - `audio/piper-ruslan/` — черновые MP3 Piper для сравнения.
 - `samples/` — 6 кандидатов голоса.
-- `approved-dmitry-raw/` — утверждённый исходник Dmitry для этапа 1.
+- `approved-dmitry-raw/` — утверждённый вариант 02 для этапа 1.
+- `voice-final/` — финальное сравнение голосов; утверждён вариант 02.
 - `approved/` — архив отклонённого 04 Edge Host.
 - `manifest.json` — сводка и список недостающих реплик.
 

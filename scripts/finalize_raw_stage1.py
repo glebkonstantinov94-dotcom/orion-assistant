@@ -34,7 +34,7 @@ def main():
     source_by_id = {x["id"]: x for x in source["script"]}
 
     for cue_id in ("s_0_34", "s_0_42"):
-        text = source_by_id[cue_id]["tts_text"]
+        text = source_by_id[cue_id]["text"]
         dur = duration(AUDIO / f"{cue_id}.mp3")
         by_id[cue_id] = {
             "id": cue_id,

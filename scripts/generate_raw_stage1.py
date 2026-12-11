@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Утверждённый голос: исходник Edge TTS Dmitry без обработки.
+"""Утверждённый голос: Edge TTS Dmitry, вариант 02.
 
 Генерирует этап 1 «от входа в зал»: пролог, открытие, правила, перехват,
-все 8 карточек, подсказки, раскрытия, ставку и итоги. Никакого pitch/EQ/
-компрессора — только исходный Dmitry и смысловые паузы.
+все 8 карточек, подсказки, раскрытия, ставку и итоги. Без меток ударения,
+pitch -8 Гц, целевой темп 105 слов/мин. Без тембровой обработки.
 
 Запуск:
   uvx --with edge-tts python scripts/generate_raw_stage1.py
@@ -24,10 +24,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from generate_dmitry_voice import (  # noqa: E402
     IT, TTS, VOICE, SR,
     concat_files, ffprobe_duration, make_silence, split_long_pauses,
-    to_wav, trim_edges, words,
+    stretch, to_wav, trim_edges, words,
 )
 
 OUT = ROOT / "voiceover" / "approved-dmitry-raw"
+RATE = "+0%"
+PITCH = "-8Hz"
+TARGET_WPM = 105.0
 AUDIO = OUT / "audio"
 APP_VOICE = ROOT / "server" / "public" / "voice" / "stage1"
 TEAMS = ["ПУЛЬСАР", "КЛИНОК", "ВЕГА", "АРГО", "СИРИУС", "ОРИОН"]
@@ -42,7 +45,7 @@ async def synth(text, dst, retries=3):
 
     for attempt in range(1, retries + 1):
         try:
-            c = edge_tts.Communicate(text, VOICE, rate="+0%", volume="+0%", pitch="+0Hz")
+            c = edge_tts.Communicate(text, VOICE, rate=RATE, volume="+0%", pitch=PITCH)
             with dst.open("wb") as f:
                 async for chunk in c.stream():
                     if chunk["type"] == "audio":
@@ -80,9 +83,17 @@ async def build(cue_id, text, work, force=False):
         files.append(clean)
         pauses.append(pause_after)
 
+    # Темп: целимся в 105 слов/мин, паузы не растягиваем.
+    speech_dur = sum(ffprobe_duration(f) for f in files)
+    raw_wpm = (words(text) / speech_dur * 60) if speech_dur else 0
+    atempo = (TARGET_WPM / raw_wpm) if (raw_wpm and words(text) >= 6) else 1.0
+    atempo = max(0.80, min(1.25, atempo))
+
     concat_list = []
     for i, f in enumerate(files):
-        concat_list.append(f)
+        stretched = work / f"part_{i:02d}.st.wav"
+        stretch(f, stretched, atempo)
+        concat_list.append(stretched)
         if i < len(pauses) and pauses[i]:
             sil = work / f"sil_{i:02d}.wav"
             make_silence(sil, pauses[i])
@@ -127,7 +138,7 @@ async def main():
         if not src:
             continue
         for n, team in enumerate(TEAMS, 1):
-            text = (src.get("tts_text") or src["text"]).replace("[N]", f"«{team}»")
+            text = src["text"].replace("[N]", f"«{team}»")
             variants.append((id_for_variant(base, n), text))
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -137,7 +148,7 @@ async def main():
     items = []
     for cue in selected:
         cue_id = cue["id"]
-        text = cue.get("tts_text") or cue["text"]
+        text = cue["text"]
         created, dur = await build(cue_id, text, work_root / cue_id, force=args.force)
         items.append({
             "id": cue_id,
@@ -162,12 +173,12 @@ async def main():
         print(f"  → {cue_id} {dur:.2f} с")
 
     profile = {
-        "approved": "dmitry_raw",
+        "approved": "dmitry_02_no_marks",
         "approved_at": "2026-12-11",
-        "rating": "утверждён организатором",
+        "rating": "утверждён организатором (вариант 02)",
         "voice_id": VOICE,
         "provider": "edge-tts",
-        "processing": "none (исходник); только смысловые паузы",
+        "processing": "без тембровой обработки; target 105 wpm, pitch -8Hz; без меток ударения",
         "total_files": len(items),
         "items": items,
     }
