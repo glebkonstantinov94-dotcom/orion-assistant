@@ -102,6 +102,11 @@ export function AdminLive() {
             <span className="label">ФАЗА</span>
             <span className="gold">{PHASE_LABEL[state.phase]}</span>
           </div>
+          <div className="admin-network">
+            <span className="label">ВХОД КОМАНД</span>
+            <b>{state.network?.lanUrl || "—"}</b>
+            <span className="muted">код команды + PIN</span>
+          </div>
           <div className="admin-controls admin-controls--tight">
             <Btn
               className="btn--sm"
@@ -111,6 +116,12 @@ export function AdminLive() {
               Пережеребьевать
             </Btn>
             <Btn className="btn--sm" onClick={() => act("reset")}>Сброс</Btn>
+            <Btn
+              className="btn--sm"
+              onClick={() => act("toggleDemoMode")}
+            >
+              {state.demoMode ? "Демо: только сдавшие" : "Демо-режим: выкл"}
+            </Btn>
           </div>
         </Panel>
 

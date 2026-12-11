@@ -44,6 +44,7 @@ const state = {
   voice: null,
   voiceQueue: [],
   autoVoice: true,
+  demoMode: false,
   music: {
     track: "ambience.mp3",
     playing: false,
@@ -143,7 +144,10 @@ const recalcTeams = () => {
 };
 
 const computeResults = () => {
-  const rows = state.teams.map((t) => {
+  const sourceTeams = state.demoMode
+    ? state.teams.filter((t) => state.answers[t.id]?.submittedAt)
+    : state.teams;
+  const rows = sourceTeams.map((t) => {
     const task = taskForTeam(t.id);
     const a = state.answers[t.id];
     const selections = a?.selections || [];
@@ -203,6 +207,7 @@ const publicState = (role, teamId) => {
     music: state.music,
     voice: state.voice,
     autoVoice: role === "admin" ? state.autoVoice : undefined,
+    demoMode: state.demoMode,
     version: state.version,
   };
 
@@ -238,6 +243,7 @@ const publicState = (role, teamId) => {
       answers: Object.values(state.answers),
       results: computeResults(),
       voiceCatalog: CONTENT.voiceCatalog,
+      network: { lanUrl: `http://${lanIp()}:${PORT}/team` },
     };
   }
 
@@ -356,6 +362,7 @@ const resetGame = () => {
   state.voice = null;
   state.voiceQueue = [];
   state.autoVoice = true;
+  state.demoMode = false;
   for (const t of state.teams) {
     t.score = 0;
     t.stageScore = 0;
@@ -514,6 +521,9 @@ app.post("/api/admin/action", auth, (req, res) => {
       break;
     case "toggleAutoVoice":
       state.autoVoice = !state.autoVoice;
+      break;
+    case "toggleDemoMode":
+      state.demoMode = !state.demoMode;
       break;
     case "musicOn":
       state.music.playing = true;

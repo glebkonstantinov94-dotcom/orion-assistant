@@ -1029,3 +1029,33 @@
   color: #7ad8e8;
   font-weight: 700;
 }
+
+.admin-network {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(111, 211, 154, 0.22);
+  border-radius: 8px;
+  background: rgba(111, 211, 154, 0.05);
+}
+
+.admin-network b {
+  color: var(--green);
+  font: 600 12px var(--font-mono);
+  word-break: break-all;
+}
+
+.live-admin-left {
+  min-height: 0;
+}
+
+.admin-team-list {
+  min-height: 0;
+  overflow: auto;
+}
+
+.admin-team {
+  padding: 7px 10px;
+}

@@ -100,6 +100,8 @@ export type GameState = {
   voice?: { file: string; at: number; seq?: number } | null;
   music?: MusicState;
   autoVoice?: boolean;
+  demoMode?: boolean;
+  network?: { lanUrl: string };
   version: number;
 };
 
