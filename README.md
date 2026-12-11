@@ -27,6 +27,7 @@
 | `docs/09-master-prompt-v2.md` | мастер-промт v2: весь проект, регламент 2026 |
 | `docs/10-master-prompt-stage2.md` | мастер-промт для конкурса 2 «Где логика?» |
 | `docs/11-voice-interludes.md` | библиотека реплик, анекдотов и фактов для пауз |
+| `docs/13-master-prompt-current.md` | актуальный мастер-промт: что изменено, озвучка, выгрузка |
 | `МАСТЕР_ПРОМТ.txt` | тот же промт в plain text для копирования |
 | `voiceover/` | отдельная папка утверждения голоса: полный сценарий, Dmitry WAV, плеер |
 | `adr/` | Architecture Decision Records |
