@@ -17,7 +17,7 @@ const CONTENT = JSON.parse(
 const PORT = Number(process.env.PORT || 8080);
 const ADMIN_PIN = process.env.ADMIN_PIN || "9999";
 const DEMO_PIN = process.env.DEMO_PIN || "0000";
-const VOICE_VERSION = "dmitry02-rb2";
+const VOICE_VERSION = "dmitry02-clean";
 const RULES = CONTENT.rules;
 
 const shuffle = (items) => {

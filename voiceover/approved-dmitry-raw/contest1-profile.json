@@ -4,7 +4,7 @@
   "contest": "Конкурс 1 · Исправленному верить",
   "voice_id": "ru-RU-DmitryNeural",
   "provider": "edge-tts",
-  "processing": "pitch -8Hz, rate +0% в исходнике; rubberband до 105 wpm; без atempo; без combining acute",
+  "processing": "прямой Edge, без time-stretch; c1_open_01 -18%, остальные +0%",
   "total_files": 19,
   "items": [
     {
@@ -13,89 +13,71 @@
       "duration": 18.26,
       "words": 32,
       "wpm": 105.2,
-      "raw_wpm": null,
-      "tempo": 1.0,
-      "processing": "direct Edge"
+      "processing": "direct Edge -18%"
     },
     {
       "id": "c1_open_02",
       "text": "Меня зовут Орион. Я — голосовой ведущий сегодняшнего вечера. Я объявляю конкурсы, слежу за временем и помогаю вам ориентироваться в правилах. Решения по спорным вопросам принимаются по правилам олимпиады.",
-      "duration": 16.0,
+      "duration": 15.29,
       "words": 28,
-      "wpm": 105.0,
-      "raw_wpm": 109.8,
-      "tempo": 0.956,
-      "processing": "rubberband"
+      "wpm": 109.8,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_open_03",
       "text": "Сегодня в финале восемь экипажей. Поприветствуем их: «Пульсар», «Клинок», «Вега», «Арго», «Сириус», «Орион», «Аврора» и «Меркурий».",
-      "duration": 9.14,
+      "duration": 10.36,
       "words": 16,
-      "wpm": 105.0,
-      "raw_wpm": 92.7,
-      "tempo": 1.133,
-      "processing": "rubberband"
+      "wpm": 92.7,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_open_04",
       "text": "Сегодня вас ждут три раунда и пять конкурсов. В первом раунде — «Исправленному верить», «Где логика?» и «Пятый лишний». Во втором — «Свояк». В третьем — «Патология в условиях профессионального риска». Подробные правила и время каждого конкурса я объявлю прямо перед ним.",
-      "duration": 22.29,
+      "duration": 21.38,
       "words": 39,
-      "wpm": 105.0,
-      "raw_wpm": 109.5,
-      "tempo": 0.959,
-      "processing": "rubberband"
+      "wpm": 109.5,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_open_05",
       "text": "Один из конкурсов — «Исправленному верить» — построен на портретах. Вы увидите портрет учёного и историческую справку. В справке десять фактов, и в трёх из них допущены ошибки. Ваша задача — отметить ровно три ошибочных факта. Работаете на компьютерах. У каждой команды будет свой портрет. Точные правила и время — прямо перед конкурсом.",
-      "duration": 28.0,
+      "duration": 26.87,
       "words": 49,
-      "wpm": 105.0,
-      "raw_wpm": 109.4,
-      "tempo": 0.96,
-      "processing": "rubberband"
+      "wpm": 109.4,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_open_06",
       "text": "Несколько общих правил. Телефоны, справочники и любые подсказки уберите. Компьютер — только для ответов. Решения жюри окончательны. Если случится техническая проблема — поднимите руку, оператор подойдёт.",
-      "duration": 13.72,
+      "duration": 17.12,
       "words": 24,
-      "wpm": 105.0,
-      "raw_wpm": 84.1,
-      "tempo": 1.248,
-      "processing": "rubberband"
+      "wpm": 84.1,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_open_07",
       "text": "А теперь — первый конкурс. Сначала я объявлю его правила.",
-      "duration": 5.14,
+      "duration": 4.63,
       "words": 9,
-      "wpm": 105.0,
-      "raw_wpm": 116.5,
-      "tempo": 0.901,
-      "processing": "rubberband"
+      "wpm": 116.5,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_rules_01",
       "text": "Первый конкурс — «Исправленному верить». У каждой команды на компьютере свой портрет и историческая справка из десяти фактов. В трёх фактах допущены ошибки. Отметьте ровно три ошибочных факта. На ответ — две минуты. Можно завершить досрочно; если не успеете, система сохранит ответ сама.",
-      "duration": 23.43,
+      "duration": 22.81,
       "words": 41,
-      "wpm": 105.0,
-      "raw_wpm": 107.8,
-      "tempo": 0.974,
-      "processing": "rubberband"
+      "wpm": 107.8,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_rules_02",
       "text": "За три верных — три балла, за два — два, за один — минус один, если ничего не выбрано — минус три. Полная таблица — на экране. У каждой команды свой портрет, поэтому ответы разные.",
-      "duration": 17.14,
+      "duration": 14.12,
       "words": 30,
-      "wpm": 105.0,
-      "raw_wpm": 127.4,
-      "tempo": 0.824,
-      "processing": "rubberband"
+      "wpm": 127.4,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_rules_03",
@@ -103,9 +85,7 @@
       "duration": 3.68,
       "words": 5,
       "wpm": 81.5,
-      "raw_wpm": 81.5,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_start",
@@ -113,9 +93,7 @@
       "duration": 4.97,
       "words": 4,
       "wpm": 48.3,
-      "raw_wpm": 48.3,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_time_60",
@@ -123,9 +101,7 @@
       "duration": 1.15,
       "words": 2,
       "wpm": 104.5,
-      "raw_wpm": 104.5,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_time_30",
@@ -133,9 +109,7 @@
       "duration": 0.96,
       "words": 2,
       "wpm": 124.7,
-      "raw_wpm": 124.8,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_time_10",
@@ -143,9 +117,7 @@
       "duration": 1.05,
       "words": 2,
       "wpm": 114.0,
-      "raw_wpm": 114.0,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_timeup",
@@ -153,9 +125,7 @@
       "duration": 2.89,
       "words": 3,
       "wpm": 62.3,
-      "raw_wpm": 62.3,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_results_01",
@@ -163,39 +133,31 @@
       "duration": 3.96,
       "words": 5,
       "wpm": 75.7,
-      "raw_wpm": 75.7,
-      "tempo": 1.0,
-      "processing": "rubberband"
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_results_02",
       "text": "В таблице — места и баллы за конкурс. Подробный разбор — на ваших компьютерах.",
-      "duration": 6.86,
+      "duration": 5.91,
       "words": 12,
-      "wpm": 105.0,
-      "raw_wpm": 121.8,
-      "tempo": 0.862,
-      "processing": "rubberband"
+      "wpm": 121.8,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_results_03",
       "text": "Обратите внимание на факты о наградах и на детали портретов.",
-      "duration": 4.31,
+      "duration": 3.45,
       "words": 10,
-      "wpm": 139.3,
-      "raw_wpm": 174.1,
-      "tempo": 0.8,
-      "processing": "rubberband"
+      "wpm": 174.1,
+      "processing": "direct Edge +0%"
     },
     {
       "id": "c1_transition",
       "text": "Первый конкурс завершён. Переходим ко второму — «Где логика?».",
-      "duration": 4.57,
+      "duration": 4.94,
       "words": 8,
-      "wpm": 105.0,
-      "raw_wpm": 97.2,
-      "tempo": 1.08,
-      "processing": "rubberband"
+      "wpm": 97.2,
+      "processing": "direct Edge +0%"
     }
   ]
 }
