@@ -5,6 +5,7 @@
 Можно перезапускать: готовые реплики пропускаются.
 """
 
+import argparse
 import asyncio
 import json
 import shutil
@@ -58,11 +59,19 @@ def encode(clean, mp3):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", nargs="*", default=None)
+    parser.add_argument("--all", action="store_true")
+    args = parser.parse_args()
     data = json.loads(SCRIPT.read_text(encoding="utf-8"))
+    cues = [c for c in data["script"] if c.get("approved", True)] if not args.all else data["script"]
+    if args.only:
+        wanted = set(args.only)
+        cues = [c for c in cues if c["id"] in wanted]
     OUT.mkdir(parents=True, exist_ok=True)
     APP.mkdir(parents=True, exist_ok=True)
     done = load_done()
-    for cue in data["script"]:
+    for cue in cues:
         cid = cue["id"]
         text = cue["text"]
         if cid in done and (APP / f"{cid}.mp3").exists():
@@ -97,7 +106,7 @@ def main():
         time.sleep(1.5)
 
     items = []
-    for cue in data["script"]:
+    for cue in cues:
         cid = cue["id"]
         p = OUT / f"{cid}.mp3"
         if p.exists():
@@ -109,7 +118,7 @@ def main():
         "processing": "прямой Edge +0%, pitch -8Hz, без time-stretch",
         "total_files": len(items), "items": items,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"done {len(done)} / {len(data['script'])}", flush=True)
+    print(f"done {len(done)} / {len(cues)}", flush=True)
 
 
 if __name__ == "__main__":
