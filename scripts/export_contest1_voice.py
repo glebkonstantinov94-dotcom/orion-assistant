@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Собрать папку с озвучкой конкурса 1 для отправки/Яндекс Диска."""
+
+import json
+import shutil
+import subprocess
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "voiceover" / "script" / "contest1.json"
+APP_VOICE = ROOT / "server" / "public" / "voice" / "stage1"
+OUT = ROOT / "voiceover" / "export" / "contest1-2026-12-11"
+ZIP = OUT.with_suffix(".zip")
+
+ORDER = [
+    "c1_open_01", "c1_open_02", "c1_open_03", "c1_open_04",
+    "c1_open_05", "c1_open_06", "c1_open_07",
+    "c1_rules_01", "c1_rules_02", "c1_rules_03",
+    "c1_start",
+    "c1_time_60", "c1_time_30", "c1_time_10", "c1_timeup",
+    "c1_results_01", "c1_results_02", "c1_results_03",
+    "c1_transition",
+]
+
+BLOCKS = {
+    "c1_open_01": "Открытие · приветствие",
+    "c1_open_02": "Открытие · Орион о себе",
+    "c1_open_03": "Открытие · экипажи",
+    "c1_open_04": "Открытие · обзор",
+    "c1_open_05": "Открытие · портреты",
+    "c1_open_06": "Открытие · общие правила",
+    "c1_open_07": "Открытие · переход к конкурсу",
+    "c1_rules_01": "Правила конкурса 1",
+    "c1_rules_02": "Правила конкурса 1 · оценка",
+    "c1_rules_03": "Правила конкурса 1 · приготовиться",
+    "c1_start": "Старт",
+    "c1_time_60": "Таймер · 1 минута",
+    "c1_time_30": "Таймер · 30 секунд",
+    "c1_time_10": "Таймер · 10 секунд",
+    "c1_timeup": "Таймер · время вышло",
+    "c1_results_01": "Результаты · начало",
+    "c1_results_02": "Результаты · таблица",
+    "c1_results_03": "Результаты · на что смотреть",
+    "c1_transition": "Переход к конкурсу 2",
+}
+
+
+def duration(path: Path) -> float:
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True, check=True,
+    )
+    return float(r.stdout.strip() or 0)
+
+
+def main():
+    data = json.loads(SCRIPT.read_text(encoding="utf-8"))
+    by_id = {c["id"]: c for c in data["script"]}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "audio").mkdir(exist_ok=True)
+
+    rows = []
+    for cid in ORDER:
+        src = APP_VOICE / f"{cid}.mp3"
+        if not src.exists():
+            raise SystemExit(f"нет файла: {src}")
+        dst = OUT / "audio" / f"{cid}.mp3"
+        shutil.copy2(src, dst)
+        rows.append({
+            "id": cid,
+            "file": f"audio/{cid}.mp3",
+            "block": BLOCKS.get(cid, ""),
+            "text": by_id[cid]["text"],
+            "duration": round(duration(src), 2),
+        })
+
+    profile = {
+        "project": "Орион · Царь горы 2.0",
+        "contest": "Конкурс 1 · Исправленному верить",
+        "approved": "dmitry_02_no_marks",
+        "approved_at": "2026-12-11",
+        "voice": "Edge TTS ru-RU-DmitryNeural",
+        "settings": "pitch -8Hz; исходник Edge +0%; rubberband до 105 слов/мин для длинных реплик; без atempo; без combining acute",
+        "files": len(rows),
+        "items": rows,
+    }
+    (OUT / "profile.json").write_text(
+        json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    lines = [
+        "# Озвучка конкурса 1 · «Исправленному верить»",
+        "",
+        "Голос: **Edge TTS Dmitry** (`ru-RU-DmitryNeural`), вариант 02.",
+        "Настройки: pitch −8 Гц; исходник Edge +0%; для длинных реплик — rubberband до 105 слов/мин; без atempo и combining acute.",
+        "",
+        "## Файлы",
+        "",
+        "| № | Файл | Блок | Длительность |",
+        "|---|---|---|---|",
+    ]
+    for i, r in enumerate(rows, 1):
+        lines.append(f"| {i:02d} | `{r['file']}` | {r['block']} | {r['duration']:.2f} с |")
+    lines += [
+        "",
+        "## Тексты",
+        "",
+    ]
+    for r in rows:
+        lines += [f"### `{r['id']}` · {r['block']}", "", f"> {r['text']}", ""]
+    lines += [
+        "## Примечания",
+        "",
+        "- Название «Царь горы» в озвучке не произносится: остаётся на экране.",
+        "- В озвучке «компьютер» вместо «ноутбук» — на экране остаётся «ноутбук».",
+        "- Это сделано из-за особенностей ударения Edge TTS; не возвращайте эти слова без проверки.",
+        "- Файлы можно слушать по порядку из таблицы; это сценарий конкурса 1.",
+    ]
+    (OUT / "manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    readme = f"""# Озвучка конкурса 1
+
+Папка: `{OUT}`
+
+- `audio/` — 19 MP3-файлов.
+- `manifest.md` — порядок, блоки, тексты, длительности.
+- `profile.json` — параметры голоса и список файлов.
+
+Голос: Edge TTS Dmitry, вариант 02.
+Настройки: pitch −8 Гц; исходник Edge +0%; для длинных реплик — rubberband до 105 слов/мин; без atempo и combining acute.
+
+Архив для загрузки: `{ZIP}`
+"""
+    (OUT / "README.md").write_text(readme, encoding="utf-8")
+
+    if ZIP.exists():
+        ZIP.unlink()
+    with zipfile.ZipFile(ZIP, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(OUT.rglob("*")):
+            if p.is_file():
+                z.write(p, p.relative_to(OUT))
+
+    print(f"Папка: {OUT}")
+    print(f"Архив: {ZIP}")
+    print(f"Файлов: {len(rows)}")
+
+
+if __name__ == "__main__":
+    main()
