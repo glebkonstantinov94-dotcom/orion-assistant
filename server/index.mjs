@@ -113,6 +113,8 @@ const sanitizeTask = (task, withKey = false) => {
           reveal: task.reveal,
           portraitOriginal: task.portraitOriginal,
           source: task.source,
+          visualError: task.visualError ?? null,
+          visualLabel: task.visualLabel ?? null,
         }
       : {}),
   };

@@ -720,7 +720,7 @@
   grid-template-columns: 1.1fr 1fr 1.2fr 1fr 0.5fr;
   gap: 8px;
   align-items: center;
-  padding: 6px 8px;
+  padding: 4px 8px;
 }
 
 .admin-table-head {
@@ -993,4 +993,39 @@
   color: var(--gold2);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.admin-view-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.admin-view-row .label {
+  white-space: nowrap;
+}
+
+.admin-view-row .live-select {
+  flex: 1;
+}
+
+.admin-badge--visual {
+  background: rgba(122, 216, 232, 0.16);
+  color: #7ad8e8;
+}
+
+.admin-modal-summary {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 1px solid rgba(122, 216, 232, 0.28);
+  border-radius: 8px;
+  background: rgba(122, 216, 232, 0.06);
+  color: var(--muted);
+  font: 500 12px/1.45 var(--font-mono);
+}
+
+.admin-modal-summary b {
+  color: #7ad8e8;
+  font-weight: 700;
 }

@@ -33,6 +33,9 @@ export function AdminLive() {
   const viewTeam = state.teams.find((t) => t.id === viewTeamId);
   const viewTask = viewTeamId ? taskOf(viewTeamId) : undefined;
   const viewAnswer = viewTeamId ? answerOf(viewTeamId) : undefined;
+  const viewTextErrors = viewTask
+    ? (viewTask.errors || []).filter((n) => n !== viewTask.visualError)
+    : [];
 
   const cues = state.voiceCatalog
     ? Array.from(
@@ -156,6 +159,24 @@ export function AdminLive() {
               <div className="label">ЗАДАНИЯ</div>
               <span className="label">КЛЮЧИ — НА ПУЛЬТЕ</span>
             </div>
+            <div className="admin-view-row">
+              <span className="label">ПРОСМОТР ЗАДАНИЯ</span>
+              <select
+                className="input live-select"
+                value={viewTeamId ?? ""}
+                onChange={(e) => setViewTeamId(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">Выбрать команду…</option>
+                {state.teams.map((t) => {
+                  const task = taskOf(t.id);
+                  return (
+                    <option key={t.id} value={t.id}>
+                      {t.name} — {task?.person.name || "—"}{task?.visualError ? " · ВИЗ." : ""}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
             <div className="admin-table">
               <div className="admin-table-head">
                 <span>КОМАНДА</span>
@@ -170,7 +191,10 @@ export function AdminLive() {
                 return (
                   <div className="admin-table-row" key={t.id} onClick={() => setViewTeamId(t.id)} title="Показать задание">
                     <span>{t.name}</span>
-                    <span>{task?.person.name || "—"}</span>
+                    <span>
+                      {task?.person.name || "—"}
+                      {task?.visualError && <span className="admin-badge admin-badge--visual">ВИЗ.</span>}
+                    </span>
                     <span>
                       {a?.selections.length
                         ? a.selections.map((n) => String(n).padStart(2, "0")).join(" · ")
@@ -183,9 +207,6 @@ export function AdminLive() {
                   </div>
                 );
               })}
-            </div>
-            <div className="admin-footnote">
-              Ключи видны только на пульте. Команда получает свои верные ответы после конкурса.
             </div>
           </Panel>
         </div>
@@ -294,6 +315,17 @@ export function AdminLive() {
               </div>
               <Btn className="btn--sm" onClick={() => setViewTeamId(null)}>Закрыть</Btn>
             </div>
+            <div className="admin-modal-summary">
+              {viewTask.visualError ? (
+                <>
+                  <b>1 визуальная</b> (№{String(viewTask.visualError).padStart(2, "0")} — {viewTask.visualLabel})
+                  {" + "}
+                  <b>2 текстовые</b> (№{viewTextErrors.map((n) => String(n).padStart(2, "0")).join(" · ")})
+                </>
+              ) : (
+                <><b>3 текстовые</b> (№{(viewTask.errors || []).map((n) => String(n).padStart(2, "0")).join(" · ")})</>
+              )}
+            </div>
             <div className="admin-modal-body">
               <div className="admin-modal-portrait">
                 <img src={viewTask.portrait} alt={viewTask.person.name} />
@@ -317,7 +349,11 @@ export function AdminLive() {
                       <span className="no">{String(f.no).padStart(2, "0")}</span>
                       <span className="text">{f.text}</span>
                       <span className="badges">
-                        {isError && <span className="admin-badge admin-badge--error">ошибка</span>}
+                        {isError && (
+                          f.no === viewTask.visualError
+                            ? <span className="admin-badge admin-badge--visual">визуальная</span>
+                            : <span className="admin-badge admin-badge--error">ошибка</span>
+                        )}
                         {isSelected && <span className="admin-badge admin-badge--selected">выбрано</span>}
                       </span>
                     </div>

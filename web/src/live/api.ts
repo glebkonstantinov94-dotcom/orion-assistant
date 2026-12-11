@@ -25,6 +25,8 @@ export type Task = {
   reveal?: string;
   portraitOriginal?: string | null;
   source?: string;
+  visualError?: number | null;
+  visualLabel?: string | null;
 };
 
 export type Answer = {
