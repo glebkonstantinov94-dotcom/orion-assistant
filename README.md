@@ -24,6 +24,8 @@
 | `docs/06-demo-scenario.md` | сценарий демо 12 декабря |
 | `docs/07-voice-stage1.md` | архив черновой озвучки Piper |
 | `docs/08-master-prompt.md` | мастер-промт для нового чата с ИИ |
+| `docs/09-master-prompt-v2.md` | мастер-промт v2: весь проект, регламент 2026 |
+| `docs/10-master-prompt-stage2.md` | мастер-промт для конкурса 2 «Где логика?» |
 | `МАСТЕР_ПРОМТ.txt` | тот же промт в plain text для копирования |
 | `voiceover/` | отдельная папка утверждения голоса: полный сценарий, Dmitry WAV, плеер |
 | `adr/` | Architecture Decision Records |
