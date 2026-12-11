@@ -91,6 +91,13 @@ export function AdminContest2({ state, timer }: { state: GameState; timer: { rem
             <span className="muted">код команды + PIN</span>
           </div>
           <div className="admin-controls admin-controls--tight">
+            <Btn
+              className="btn--sm"
+              onClick={() => act("shuffle")}
+              disabled={state.phase !== "waiting" && state.phase !== "rules"}
+            >
+              Пережеребьевать
+            </Btn>
             <Btn className="btn--sm" onClick={() => act("reset")}>Сброс</Btn>
             <Btn className="btn--sm" onClick={() => act("toggleDemoMode")}>
               {state.demoMode ? "Демо: только сдавшие" : "Демо-режим: выкл"}
