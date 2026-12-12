@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -349,7 +350,12 @@ const publicState = (role, teamId) => {
       assignments: state.assignments,
       results: computeResults(),
       voiceCatalog: CONTENT.voiceCatalog,
-      network: { lanUrl: `http://${lanIp()}:${PORT}/team` },
+      network: {
+        lanUrl: `${baseUrl()}/team`,
+        demoUrl: `${baseUrl()}/demo`,
+        adminUrl: `${baseUrl()}/admin`,
+        connectUrl: `${baseUrl()}/connect`,
+      },
     };
   }
 
@@ -777,6 +783,28 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+const QR_KINDS = { team: "/team", demo: "/demo", admin: "/admin" };
+
+app.get("/qr/:kind.png", (req, res) => {
+  const suffix = QR_KINDS[req.params.kind];
+  if (!suffix) return res.status(404).json({ error: "Нет такого QR" });
+  const url = `${baseUrl()}${suffix}`;
+  try {
+    const png = execFileSync(
+      "qrencode",
+      ["-t", "PNG", "-o", "-", "-s", "8", "-m", "2", url],
+      { maxBuffer: 8 * 1024 * 1024 },
+    );
+    res.set("Cache-Control", "no-store").type("png").send(png);
+  } catch {
+    res.status(503).json({ error: "QR недоступен: установите qrencode" });
+  }
+});
+
+app.get("/connect", (_req, res) => {
+  res.type("html").send(connectPage(baseUrl()));
+});
+
 app.use(express.static(WEB_DIST));
 app.get("*", (_req, res) => {
   const index = path.join(WEB_DIST, "index.html");
@@ -852,15 +880,96 @@ setInterval(() => {
   else broadcastTimer();
 }, 500);
 
-function lanIp() {
+
+function connectPage(base) {
+  const stamp = Date.now();
+  return `<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подключение · Царь горы</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:#03060d;color:#eef3fb;font-family:'Liberation Sans',sans-serif;
+    background-image:radial-gradient(900px 600px at 80% 0%,rgba(64,150,190,.16),transparent 60%),radial-gradient(700px 500px at 5% 100%,rgba(210,160,80,.10),transparent 60%);
+    display:flex;align-items:center;justify-content:center;padding:40px}
+  .wrap{width:min(1200px,100%)}
+  .kicker{font:700 13px 'Liberation Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#e8b85c}
+  h1{font:700 46px 'Montserrat',sans-serif;letter-spacing:-.02em;margin-top:8px}
+  .sub{color:#9aa8bf;font-size:18px;margin-top:8px;line-height:1.45}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+  .card{background:rgba(10,20,36,.78);border:1px solid rgba(93,128,170,.35);border-radius:18px;padding:24px;display:flex;gap:22px;align-items:center}
+  .card img{width:190px;height:190px;border-radius:12px;background:#fff;padding:8px;flex:0 0 190px}
+  .label{font:700 11px 'Liberation Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#7ad8e8}
+  .role{font:700 28px 'Montserrat',sans-serif;margin-top:6px}
+  .url{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid rgba(232,184,92,.45);border-radius:10px;
+    color:#f7d792;font:600 17px 'Liberation Mono',monospace;word-break:break-all;text-decoration:none}
+  .hint{color:#9aa8bf;font-size:15px;line-height:1.45;margin-top:12px}
+  .admin{margin-top:22px;color:#9aa8bf;font-size:16px}
+  .admin a{color:#f7d792;text-decoration:none;font-family:'Liberation Mono',monospace}
+  .note{margin-top:24px;padding:16px 18px;border-left:2px solid #e8b85c;background:rgba(232,184,92,.06);
+    color:#c8d3e3;font-size:16px;line-height:1.5;border-radius:0 10px 10px 0}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}.card{flex-direction:column;align-items:flex-start}.card img{width:160px;height:160px;flex-basis:160px}}
+</style></head>
+<body><div class="wrap">
+  <div class="kicker">ЦАРЬ ГОРЫ · ПОДКЛЮЧЕНИЕ</div>
+  <h1>ОДНА WI-FI · ТРИ ЭКРАНА</h1>
+  <div class="sub">Адрес определён автоматически: <b>${base}</b>. Открывайте ссылки на устройствах в этой же сети. <b>localhost</b> работает только на серверном ноутбуке.</div>
+
+  <div class="grid">
+    <div class="card">
+      <img src="/qr/team.png?v=${stamp}" alt="QR команды" onerror="this.style.display='none'">
+      <div>
+        <div class="label">КОМАНДЫ</div>
+        <div class="role">Экран команды</div>
+        <a class="url" href="${base}/team">${base}/team</a>
+        <div class="hint">Вход: код команды + PIN.<br>ПУЛЬСАР 1111 · КЛИНОК 2222 · ВЕГА 3333 · АРГО 4444 · СИРИУС 5555 · ОРИОН 6666 · АВРОРА 7777 · МЕРКУРИЙ 8888.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="/qr/demo.png?v=${stamp}" alt="QR демо" onerror="this.style.display='none'">
+      <div>
+        <div class="label">ЗАЛ</div>
+        <div class="role">Демо-экран</div>
+        <a class="url" href="${base}/demo">${base}/demo</a>
+        <div class="hint">Вход: PIN 0000.<br>Открывать на проекторе или большом экране.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin">Пульт: <a href="${base}/admin">${base}/admin</a> · PIN 9999</div>
+
+  <div class="note">Если устройство не открывает страницу — проверьте, что оно в той же сети, и что ноутбук не спит.
+    На хот-споте телефона устройства иногда изолированы друг от друга; тогда нужен обычный Wi-Fi-роутер.
+    Адрес определяется автоматически при каждом открытии страницы; если сеть сменилась, просто обновите её.</div>
+</div></body></html>`;
+}
+
+let ipCache = { at: 0, ip: "" };
+
+function pickLanIp() {
   const nets = os.networkInterfaces();
-  for (const list of Object.values(nets)) {
+  const candidates = [];
+  for (const [name, list] of Object.entries(nets)) {
     for (const net of list || []) {
-      if (net.family === "IPv4" && !net.internal) return net.address;
+      if (net.family !== "IPv4" || net.internal) continue;
+      if (net.address.startsWith("169.254.")) continue;
+      candidates.push({ name, address: net.address });
     }
   }
-  return "127.0.0.1";
+  const wifi = candidates.find((c) => /^(wl|wlan|wi-?fi)/i.test(c.name));
+  const eth = candidates.find((c) => /^(en|eth)/i.test(c.name));
+  const real = candidates.find((c) => !/^(docker|veth|br-|virbr|tun|tap|wg|zt|lo)/i.test(c.name));
+  return (wifi || eth || real || candidates[0])?.address || "127.0.0.1";
 }
+
+function lanIp() {
+  if (Date.now() - ipCache.at < 5000 && ipCache.ip) return ipCache.ip;
+  const ip = pickLanIp();
+  ipCache = { at: Date.now(), ip };
+  return ip;
+}
+
+const baseUrl = () => `http://${lanIp()}:${PORT}`;
 
 httpServer.listen(PORT, "0.0.0.0", () => {
   const ip = lanIp();

@@ -91,6 +91,7 @@ cd /home/dablohlohlohfck/Work/orion-assistant
 Пульт: `http://localhost:53317/admin`, PIN `9999`.
 Демо: `http://localhost:53317/demo`, PIN `0000`.
 Команда: `http://<LAN-IP>:53317/team`.
+Ссылки и QR для текущей сети: `http://<LAN-IP>:53317/connect`.
 
 Порядок:
 1. «Открытие» → «Правила» → «Старт» (конкурс 1).

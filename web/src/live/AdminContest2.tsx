@@ -86,9 +86,19 @@ export function AdminContest2({ state, timer }: { state: GameState; timer: { rem
             <span className="gold">{PHASE_LABEL[state.phase]}</span>
           </div>
           <div className="admin-network">
-            <span className="label">ВХОД КОМАНД</span>
+            <span className="label">КОМАНДЫ</span>
             <b>{state.network?.lanUrl || "—"}</b>
-            <span className="muted">код команды + PIN</span>
+            <span className="label" style={{ marginTop: 4 }}>ДЕМО</span>
+            <b>{state.network?.demoUrl || "—"}</b>
+            <a
+              className="label"
+              href="/connect"
+              target="_blank"
+              rel="noreferrer"
+              style={{ marginTop: 6, color: "var(--gold2)" }}
+            >
+              ВСЕ ССЫЛКИ И QR →
+            </a>
           </div>
           <div className="admin-controls admin-controls--tight">
             <Btn
