@@ -1,0 +1,358 @@
+{
+  "voice": "ru-RU-DmitryNeural",
+  "pitch": "-8Hz",
+  "rate": "+0%",
+  "note": "Прямой Edge Dmitry, без time-stretch и combining acute. «Царь горы» не произносить; «ноутбук» → «компьютер».",
+  "script": [
+    {
+      "id": "u_open_01",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Добрый вечер, уважаемые участники!",
+      "approved": false
+    },
+    {
+      "id": "u_open_02",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Мы рады видеть вас на олимпиаде по патологической физиологии.",
+      "approved": false
+    },
+    {
+      "id": "u_open_03",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Меня зовут Орион. Я — голосовой ведущий сегодняшнего вечера.",
+      "approved": false
+    },
+    {
+      "id": "u_open_04",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Сегодня в финале восемь команд.",
+      "approved": false
+    },
+    {
+      "id": "u_open_05",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Вас ждут конкурсы и испытания. Правила каждого я объявлю прямо перед ним.",
+      "approved": false
+    },
+    {
+      "id": "u_open_06",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Телефоны, справочники и любые подсказки уберите. Компьютер — только для ответов.",
+      "approved": false
+    },
+    {
+      "id": "u_open_07",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Решения жюри окончательны. Если случится техническая проблема — поднимите руку, оператор подойдёт.",
+      "approved": false
+    },
+    {
+      "id": "u_open_08",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Поприветствуем команды аплодисментами. Начинаем.",
+      "approved": false
+    },
+    {
+      "id": "u_wait_01",
+      "block": "waiting",
+      "trigger": "onWaiting",
+      "text": "Ждём начала. Не закрывайте страницы.",
+      "approved": false
+    },
+    {
+      "id": "u_wait_02",
+      "block": "waiting",
+      "trigger": "onWaiting",
+      "text": "Проверьте вход: код команды и PIN — на экране.",
+      "approved": false
+    },
+    {
+      "id": "u_wait_03",
+      "block": "waiting",
+      "trigger": "onWaiting",
+      "text": "До старта несколько минут. Приготовьтесь.",
+      "approved": false
+    },
+    {
+      "id": "u_wait_04",
+      "block": "waiting",
+      "trigger": "onWaiting",
+      "text": "Старт — по команде оператора.",
+      "approved": false
+    },
+    {
+      "id": "u_rules_01",
+      "block": "rules",
+      "trigger": "onRules",
+      "text": "Баллы конкурсов суммируются.",
+      "approved": false
+    },
+    {
+      "id": "u_rules_02",
+      "block": "rules",
+      "trigger": "onRules",
+      "text": "Задания распределяются случайным образом.",
+      "approved": false
+    },
+    {
+      "id": "u_rules_03",
+      "block": "rules",
+      "trigger": "onRules",
+      "text": "Ответы вводятся на компьютере. После отправки ответ не редактируется.",
+      "approved": false
+    },
+    {
+      "id": "u_rules_04",
+      "block": "rules",
+      "trigger": "onRules",
+      "text": "Если время вышло, система сохранит ответ автоматически.",
+      "approved": false
+    },
+    {
+      "id": "u_rules_05",
+      "block": "rules",
+      "trigger": "onRules",
+      "text": "Жюри может проверить спорный ответ вручную.",
+      "approved": false
+    },
+    {
+      "id": "u_tech_01",
+      "block": "tech",
+      "trigger": "onTechPause",
+      "text": "Небольшая техническая пауза. Не закрывайте страницы.",
+      "approved": false
+    },
+    {
+      "id": "u_tech_02",
+      "block": "tech",
+      "trigger": "onTechResume",
+      "text": "Связь восстановлена. Продолжаем.",
+      "approved": false
+    },
+    {
+      "id": "u_tech_03",
+      "block": "tech",
+      "trigger": "onTechPause",
+      "text": "Просьба соблюдать тишину, пока команды работают.",
+      "approved": false
+    },
+    {
+      "id": "u_tech_04",
+      "block": "tech",
+      "trigger": "onTechCheck",
+      "text": "Проверьте, что экран обновился. Если нет — обновите страницу.",
+      "approved": false
+    },
+    {
+      "id": "u_stage_start",
+      "block": "stage",
+      "trigger": "onContestStart",
+      "text": "Три. Два. Один. Начали.",
+      "approved": true,
+      "reuse": "c1_start"
+    },
+    {
+      "id": "u_stage_time_60",
+      "block": "stage",
+      "trigger": "onTime60",
+      "text": "Осталась минута.",
+      "approved": true,
+      "reuse": "c1_time_60"
+    },
+    {
+      "id": "u_stage_time_30",
+      "block": "stage",
+      "trigger": "onTime30",
+      "text": "Тридцать секунд.",
+      "approved": true,
+      "reuse": "c1_time_30"
+    },
+    {
+      "id": "u_stage_time_10",
+      "block": "stage",
+      "trigger": "onTime10",
+      "text": "Десять секунд.",
+      "approved": true,
+      "reuse": "c1_time_10"
+    },
+    {
+      "id": "u_stage_timeup",
+      "block": "stage",
+      "trigger": "onTimeUp",
+      "text": "Время. Ответы сохранены.",
+      "approved": true,
+      "reuse": "c1_timeup"
+    },
+    {
+      "id": "u_stage_accepted",
+      "block": "stage",
+      "trigger": "onAnswerAccepted",
+      "text": "Ответ принят.",
+      "approved": false
+    },
+    {
+      "id": "u_stage_all_done",
+      "block": "stage",
+      "trigger": "onAllDone",
+      "text": "Все команды завершили.",
+      "approved": false
+    },
+    {
+      "id": "u_stage_results",
+      "block": "stage",
+      "trigger": "onResults",
+      "text": "Конкурс завершён. Смотрим результаты.",
+      "approved": false
+    },
+    {
+      "id": "u_stage_results_table",
+      "block": "stage",
+      "trigger": "onResults",
+      "text": "В таблице — места и баллы за конкурс.",
+      "approved": false
+    },
+    {
+      "id": "u_stage_transition",
+      "block": "stage",
+      "trigger": "onTransition",
+      "text": "Переходим к следующему конкурсу.",
+      "approved": false
+    },
+    {
+      "id": "u_jury_01",
+      "block": "jury",
+      "trigger": "onJury",
+      "text": "Жюри совещается. Пока — небольшая пауза.",
+      "approved": true,
+      "reuse": "gen_jury_01"
+    },
+    {
+      "id": "u_jury_02",
+      "block": "jury",
+      "trigger": "onJury",
+      "text": "Пока жюри проверяет ответы, послушайте интересный факт.",
+      "approved": true,
+      "reuse": "gen_jury_02"
+    },
+    {
+      "id": "u_jury_03",
+      "block": "jury",
+      "trigger": "onJury",
+      "text": "Жюри выставляет баллы. Вернёмся к результатам через минуту.",
+      "approved": true,
+      "reuse": "gen_jury_03"
+    },
+    {
+      "id": "u_jury_04",
+      "block": "jury",
+      "trigger": "onJury",
+      "text": "Спасибо, что ждёте. Жюри скоро объявит результаты.",
+      "approved": true,
+      "reuse": "gen_jury_06"
+    },
+    {
+      "id": "u_correct_01",
+      "block": "answers",
+      "trigger": "onCorrect",
+      "text": "Это правильный ответ.",
+      "approved": true,
+      "reuse": "gen_correct_01"
+    },
+    {
+      "id": "u_correct_02",
+      "block": "answers",
+      "trigger": "onCorrect",
+      "text": "Совершенно верно. Жюри фиксирует.",
+      "approved": true,
+      "reuse": "gen_correct_02"
+    },
+    {
+      "id": "u_correct_03",
+      "block": "answers",
+      "trigger": "onCorrect",
+      "text": "Поздравляю! Это правильный ответ.",
+      "approved": true,
+      "reuse": "gen_correct_03"
+    },
+    {
+      "id": "u_partial_01",
+      "block": "answers",
+      "trigger": "onPartial",
+      "text": "Ответ принят. Жюри оценит полноту.",
+      "approved": true,
+      "reuse": "gen_partial_01"
+    },
+    {
+      "id": "u_wrong_01",
+      "block": "answers",
+      "trigger": "onWrong",
+      "text": "Ответ не принят. Не расстраивайтесь — впереди ещё конкурсы.",
+      "approved": true,
+      "reuse": "gen_wrong_01"
+    },
+    {
+      "id": "u_wrong_02",
+      "block": "answers",
+      "trigger": "onWrong",
+      "text": "Пока мимо. Но игра продолжается.",
+      "approved": true,
+      "reuse": "gen_wrong_02"
+    },
+    {
+      "id": "u_final_01",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Поздравляю победителей олимпиады!",
+      "approved": true,
+      "reuse": "gen_final_01"
+    },
+    {
+      "id": "u_final_02",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Второе место.",
+      "approved": true,
+      "reuse": "gen_final_02"
+    },
+    {
+      "id": "u_final_03",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Третье место.",
+      "approved": true,
+      "reuse": "gen_final_03"
+    },
+    {
+      "id": "u_final_04",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Всем командам — грамоты за участие.",
+      "approved": true,
+      "reuse": "gen_final_04"
+    },
+    {
+      "id": "u_final_05",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Спасибо за игру. Вы прошли отбор и дошли до финала.",
+      "approved": true,
+      "reuse": "gen_final_05"
+    },
+    {
+      "id": "u_final_06",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Это была восьмая ежегодная олимпиада. До встречи в следующем году.",
+      "approved": true,
+      "reuse": "gen_final_06"
+    }
+  ]
+}
