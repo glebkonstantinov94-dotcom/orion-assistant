@@ -111,6 +111,9 @@ export function AdminLive() {
             <b>{state.network?.lanUrl || "—"}</b>
             <span className="label" style={{ marginTop: 4 }}>ДЕМО</span>
             <b>{state.network?.demoUrl || "—"}</b>
+            <span className="muted" style={{ marginTop: 4 }}>
+              Сеть: {state.network?.ssid || "—"} · {state.network?.iface || "—"}
+            </span>
             <a
               className="label"
               href="/connect"

@@ -149,7 +149,7 @@ export type GameState = {
   music?: MusicState;
   autoVoice?: boolean;
   demoMode?: boolean;
-  network?: { lanUrl: string; demoUrl?: string; adminUrl?: string; connectUrl?: string };
+  network?: { lanUrl: string; demoUrl?: string; adminUrl?: string; connectUrl?: string; ip?: string; iface?: string; ssid?: string };
   version: number;
 };
 

@@ -355,6 +355,9 @@ const publicState = (role, teamId) => {
         demoUrl: `${baseUrl()}/demo`,
         adminUrl: `${baseUrl()}/admin`,
         connectUrl: `${baseUrl()}/connect`,
+        ip: lanInfo().ip,
+        iface: lanInfo().iface,
+        ssid: lanInfo().ssid,
       },
     };
   }
@@ -912,7 +915,7 @@ function connectPage(base) {
 <body><div class="wrap">
   <div class="kicker">ЦАРЬ ГОРЫ · ПОДКЛЮЧЕНИЕ</div>
   <h1>ОДНА WI-FI · ТРИ ЭКРАНА</h1>
-  <div class="sub">Адрес определён автоматически: <b>${base}</b>. Открывайте ссылки на устройствах в этой же сети. <b>localhost</b> работает только на серверном ноутбуке.</div>
+  <div class="sub">Сеть: <b>${lanInfo().ssid || "—"}</b> · интерфейс <b>${lanInfo().iface || "—"}</b> · IP <b>${lanInfo().ip}</b>.<br>Открывайте ссылки на устройствах в этой же сети. <b>localhost</b> работает только на серверном ноутбуке.</div>
 
   <div class="grid">
     <div class="card">
@@ -944,9 +947,9 @@ function connectPage(base) {
 </div></body></html>`;
 }
 
-let ipCache = { at: 0, ip: "" };
+let netCache = { at: 0, info: null };
 
-function pickLanIp() {
+function pickLan() {
   const nets = os.networkInterfaces();
   const candidates = [];
   for (const [name, list] of Object.entries(nets)) {
@@ -959,20 +962,47 @@ function pickLanIp() {
   const wifi = candidates.find((c) => /^(wl|wlan|wi-?fi)/i.test(c.name));
   const eth = candidates.find((c) => /^(en|eth)/i.test(c.name));
   const real = candidates.find((c) => !/^(docker|veth|br-|virbr|tun|tap|wg|zt|lo)/i.test(c.name));
-  return (wifi || eth || real || candidates[0])?.address || "127.0.0.1";
+  return wifi || eth || real || candidates[0] || null;
+}
+
+function ssidFor(iface) {
+  if (!iface) return "";
+  try {
+    const out = execFileSync("nmcli", ["-t", "-f", "GENERAL.CONNECTION", "dev", "show", iface], {
+      encoding: "utf8",
+    });
+    const line = out.split("\n").find((l) => l.startsWith("GENERAL.CONNECTION:"));
+    if (line) return line.slice("GENERAL.CONNECTION:".length).trim();
+  } catch {}
+  try {
+    const out = execFileSync("iw", ["dev", iface, "link"], { encoding: "utf8" });
+    const m = out.match(/SSID:\s*(.+)/);
+    if (m) return m[1].trim();
+  } catch {}
+  return "";
+}
+
+function lanInfo() {
+  if (Date.now() - netCache.at < 5000 && netCache.info) return netCache.info;
+  const picked = pickLan();
+  const info = {
+    ip: picked?.address || "127.0.0.1",
+    iface: picked?.name || "",
+    ssid: picked ? ssidFor(picked.name) : "",
+  };
+  netCache = { at: Date.now(), info };
+  return info;
 }
 
 function lanIp() {
-  if (Date.now() - ipCache.at < 5000 && ipCache.ip) return ipCache.ip;
-  const ip = pickLanIp();
-  ipCache = { at: Date.now(), ip };
-  return ip;
+  return lanInfo().ip;
 }
 
 const baseUrl = () => `http://${lanIp()}:${PORT}`;
 
 httpServer.listen(PORT, "0.0.0.0", () => {
-  const ip = lanIp();
+  const net = lanInfo();
+  const ip = net.ip;
   console.log("");
   console.log("  ОРИОН · СЕРВЕР ЗАПУЩЕН");
   console.log("  ─────────────────────────────────────");
@@ -980,6 +1010,8 @@ httpServer.listen(PORT, "0.0.0.0", () => {
   console.log(`  Команда: http://localhost:${PORT}/team`);
   console.log(`  Демо:    http://localhost:${PORT}/demo`);
   console.log(`  В сети:  http://${ip}:${PORT}/team`);
+  console.log(`  Сеть:    ${net.ssid || "—"} (${net.iface || "—"})`);
+  console.log(`  Ссылки:  http://${ip}:${PORT}/connect`);
   console.log("");
   console.log(`  PIN администратора: ${ADMIN_PIN}`);
   console.log(`  PIN демо:           ${DEMO_PIN}`);
