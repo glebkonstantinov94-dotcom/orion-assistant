@@ -231,9 +231,7 @@ export function AdminContest2({ state, timer }: { state: GameState; timer: { rem
             </div>
             <div className="c2-admin-modal-body">
               <div className="c2-admin-modal-images">
-                {viewTask.images.map((src) => (
-                  <img key={src} src={src} alt="" />
-                ))}
+                <img src={viewTask.card || viewTask.images[0]} alt="Клиническая сцена" />
               </div>
               <div className="c2-admin-modal-text">
                 <div className="label">ОТВЕТ КОМАНДЫ</div>

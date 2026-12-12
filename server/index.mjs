@@ -117,6 +117,7 @@ const sanitizeTask = (task, withKey = false) => {
     return {
       id: task.id,
       title: task.title,
+      card: task.card,
       layout: task.layout,
       images: task.images,
       prompt: task.prompt,

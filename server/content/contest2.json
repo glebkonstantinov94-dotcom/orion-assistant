@@ -16,6 +16,7 @@
   "tasks": [
     {
       "id": "g01",
+      "card": "/contest2/cards/g01.png",
       "layout": "dialog",
       "title": "Разговор в пустоту",
       "images": ["/contest2/g01_1.png", "/contest2/g01_2.png"],
@@ -33,6 +34,7 @@
     },
     {
       "id": "g02",
+      "card": "/contest2/cards/g02.png",
       "layout": "pair",
       "title": "Половина мира",
       "images": ["/contest2/g02_1.png", "/contest2/g02_2.png"],
@@ -50,6 +52,7 @@
     },
     {
       "id": "g03",
+      "card": "/contest2/cards/g03.png",
       "layout": "pair",
       "title": "Высота 5000",
       "images": ["/contest2/g03_1.png", "/contest2/g03_2.png"],
@@ -67,6 +70,7 @@
     },
     {
       "id": "g04",
+      "card": "/contest2/cards/g04.png",
       "layout": "wide",
       "title": "Отказ поглотителя",
       "images": ["/contest2/g04_1.png", "/contest2/g04_2.png"],
@@ -84,6 +88,7 @@
     },
     {
       "id": "g05",
+      "card": "/contest2/cards/g05.png",
       "layout": "trio",
       "title": "Веки устают",
       "images": ["/contest2/g05_1.png", "/contest2/g05_2.png", "/contest2/g05_3.png"],
@@ -101,6 +106,7 @@
     },
     {
       "id": "g06",
+      "card": "/contest2/cards/g06.png",
       "layout": "wide",
       "title": "Рука-копьё",
       "images": ["/contest2/g06_1.png", "/contest2/g06_2.png"],
@@ -118,6 +124,7 @@
     },
     {
       "id": "g07",
+      "card": "/contest2/cards/g07.png",
       "layout": "wide",
       "title": "Шоколадная кровь",
       "images": ["/contest2/g07_1.png", "/contest2/g07_2.png"],
@@ -135,6 +142,7 @@
     },
     {
       "id": "g08",
+      "card": "/contest2/cards/g08.png",
       "layout": "hero",
       "title": "Оса",
       "images": ["/contest2/g08_1.png", "/contest2/g08_2.png", "/contest2/g08_3.png"],

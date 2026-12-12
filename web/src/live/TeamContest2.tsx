@@ -101,19 +101,21 @@ function Task({ state, timer }: { state: GameState; timer: { remaining: number }
     <>
       <TopBar
         kicker="КОНКУРС 2 · ГДЕ ЛОГИКА?"
-        title="СОПОСТАВЬТЕ И НАЗОВИТЕ"
+        title="ГДЕ ЛОГИКА?"
         subtitle="2–3 изображения · один ответ"
         timer={fmt(timer.remaining)}
         timerLabel={submitted ? "ОТВЕТ ПРИНЯТ" : timeUp ? "ВРЕМЯ ВЫШЛО" : paused ? "ПАУЗА" : "ДО КОНЦА"}
       />
       <div className="c2-layout">
-        <Panel className={`c2-exhibits c2-exhibits--${task.layout || "pair"}`}>
-          {task.images.map((src, i) => (
-            <figure className="c2-exhibit" key={src}>
-              <img src={src} alt={`Изображение ${i + 1}`} />
-              <figcaption className="label">{String(i + 1).padStart(2, "0")}</figcaption>
-            </figure>
-          ))}
+        <Panel className="c2-case">
+          <div className="c2-case-frame">
+            <img src={task.card || task.images[0]} alt="Клиническая сцена" />
+            <i /><i /><i /><i />
+          </div>
+          <div className="c2-case-note">
+            <span className="label">ЧТО ЗА ПРОЦЕСС? · ОТВЕТ НА НОУТБУКЕ</span>
+            <span className="label">ДАННЫЕ УСЛОВНЫЕ · КЛЮЧ НЕ ПОКАЗЫВАТЬ</span>
+          </div>
         </Panel>
 
         <Panel className="c2-answer">
@@ -196,10 +198,8 @@ function Results({ state }: { state: GameState }) {
         right={<div className="score-ghost">02</div>}
       />
       <div className="case-grid">
-        <Panel className="c2-result-images">
-          {task.images.map((src, i) => (
-            <img key={src} src={src} alt={`Изображение ${i + 1}`} />
-          ))}
+        <Panel className="c2-result-card">
+          <img src={task.card || task.images[0]} alt="Клиническая сцена" />
         </Panel>
         <Panel className="case-dossier">
           <div className="label">ВАШ РЕЗУЛЬТАТ</div>
