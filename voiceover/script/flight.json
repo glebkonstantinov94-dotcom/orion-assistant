@@ -1,0 +1,572 @@
+{
+  "voice": "ru-RU-DmitryNeural",
+  "pitch": "-8Hz",
+  "rate": "+0%",
+  "note": "Орион — бортовой помощник. Без «Царь горы» и без «ноутбук» в озвучке.",
+  "script": [
+    {
+      "id": "f_open_01",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Связь установлена. Бортовой помощник Орион на связи.",
+      "approved": false,
+      "words": 7,
+      "duration_sec": 4
+    },
+    {
+      "id": "f_open_02",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Добрый вечер, уважаемые участники. Мы рады видеть вас на олимпиаде по патологической физиологии.",
+      "approved": false,
+      "words": 13,
+      "duration_sec": 7
+    },
+    {
+      "id": "f_open_03",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Сегодня наш полёт — это пять этапов. Каждый экипаж — отдельный корабль. Чем больше баллов, тем дальше корабль уходит от старта.",
+      "approved": false,
+      "words": 21,
+      "duration_sec": 12
+    },
+    {
+      "id": "f_open_04",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "На бортовом журнале — ваши места и дистанция. Бортовой компьютер уже считает.",
+      "approved": false,
+      "words": 12,
+      "duration_sec": 7
+    },
+    {
+      "id": "f_open_05",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Правила каждого этапа я объявлю перед ним. Телефоны и подсказки — за борт. Компьютер — только для ответов.",
+      "approved": false,
+      "words": 18,
+      "duration_sec": 10
+    },
+    {
+      "id": "f_open_06",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Решения жюри окончательны. Если случится техническая неполадка — поднимите руку, оператор подойдёт.",
+      "approved": false,
+      "words": 12,
+      "duration_sec": 7
+    },
+    {
+      "id": "f_open_07",
+      "block": "opening",
+      "trigger": "onOpening",
+      "text": "Экипажи, приготовиться. Начинаем первый этап.",
+      "approved": false,
+      "words": 5,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c1_rules_01",
+      "block": "contest1",
+      "trigger": "onRules",
+      "text": "Первый этап — «Исправленному верить». У каждого экипажа на бортовом компьютере — портрет и историческая справка из десяти фактов. В трёх фактах допущены ошибки.",
+      "approved": false,
+      "words": 24,
+      "duration_sec": 14
+    },
+    {
+      "id": "f_c1_rules_02",
+      "block": "contest1",
+      "trigger": "onRules",
+      "text": "Отметьте ровно три ошибочных факта. На ответ — две минуты. Можно завершить досрочно; если не успеете, бортовой компьютер сохранит ответ сам.",
+      "approved": false,
+      "words": 21,
+      "duration_sec": 12
+    },
+    {
+      "id": "f_c1_rules_03",
+      "block": "contest1",
+      "trigger": "onRules",
+      "text": "Оценка: три верных — три балла; два верных и один неверный — два; один верный и два неверных — минус один; ничего или всё неверно — минус три.",
+      "approved": false,
+      "words": 28,
+      "duration_sec": 16
+    },
+    {
+      "id": "f_c1_start",
+      "block": "contest1",
+      "trigger": "onStart",
+      "text": "Три. Два. Один. Поехали!",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c1_results_01",
+      "block": "contest1",
+      "trigger": "onResults",
+      "text": "Результаты обработаны. Внимание на бортовой журнал.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c1_results_02",
+      "block": "contest1",
+      "trigger": "onResults",
+      "text": "На бортовом журнале — дистанция каждого экипажа после первого этапа. Чем больше баллов, тем дальше корабль. Подробный разбор — на ваших компьютерах.",
+      "approved": false,
+      "words": 22,
+      "duration_sec": 13
+    },
+    {
+      "id": "f_c1_fact_01",
+      "block": "contest1",
+      "trigger": "onFact",
+      "text": "Кстати, о фактах. Павлов получил Нобелевскую премию за физиологию пищеварения, а не за условные рефлексы. Так что даже великие открытия иногда получают не ту формулировку.",
+      "approved": false,
+      "words": 25,
+      "duration_sec": 14
+    },
+    {
+      "id": "f_next_12_01",
+      "block": "transition",
+      "trigger": "onTransition",
+      "text": "Первый этап завершён. Кто-то уже ушёл вперёд, кто-то ещё разогревает двигатели. Это нормально: в космосе всякое бывает.",
+      "approved": false,
+      "words": 17,
+      "duration_sec": 10
+    },
+    {
+      "id": "f_next_12_02",
+      "block": "transition",
+      "trigger": "onTransition",
+      "text": "Победители впереди, но отстающие всегда могут догнать. Главное — не потерять связь с бортовым журналом.",
+      "approved": false,
+      "words": 15,
+      "duration_sec": 9
+    },
+    {
+      "id": "f_next_12_03",
+      "block": "transition",
+      "trigger": "onTransition",
+      "text": "Соберитесь с мыслями. Второй этап — «Где логика?».",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_c2_rules_01",
+      "block": "contest2",
+      "trigger": "onRules",
+      "text": "На экране появятся два или три изображения. Сопоставьте их и назовите синдром, болезнь или патологическое состояние.",
+      "approved": false,
+      "words": 16,
+      "duration_sec": 9
+    },
+    {
+      "id": "f_c2_rules_02",
+      "block": "contest2",
+      "trigger": "onRules",
+      "text": "Ответ вводится вручную на компьютере. На ответ — две минуты. Можно завершить досрочно; если не успеете, система сохранит ответ сама.",
+      "approved": false,
+      "words": 20,
+      "duration_sec": 11
+    },
+    {
+      "id": "f_c2_rules_03",
+      "block": "contest2",
+      "trigger": "onRules",
+      "text": "Оценка: шесть — ответ полностью верен; три — указан общий смысл; ноль — ответ неверен или отсутствует. Задания у экипажей разные.",
+      "approved": false,
+      "words": 21,
+      "duration_sec": 12
+    },
+    {
+      "id": "f_c2_start",
+      "block": "contest2",
+      "trigger": "onStart",
+      "text": "Три. Два. Один. Старт!",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c2_results_01",
+      "block": "contest2",
+      "trigger": "onResults",
+      "text": "Результаты обработаны. Внимание на бортовой журнал.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c2_results_02",
+      "block": "contest2",
+      "trigger": "onResults",
+      "text": "Дистанция изменилась. Подробный разбор — на ваших компьютерах.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_next_23_01",
+      "block": "transition",
+      "trigger": "onTransition",
+      "text": "Второй этап завершён. Кто-то прибавил ходу, кто-то готовит манёвр. Впереди — третий этап.",
+      "approved": false,
+      "words": 13,
+      "duration_sec": 7
+    },
+    {
+      "id": "f_next_23_02",
+      "block": "transition",
+      "trigger": "onTransition",
+      "text": "Третий этап — «Пятый лишний». Пять наименований, нужно выбрать одно лишнее.",
+      "approved": false,
+      "words": 11,
+      "duration_sec": 6
+    },
+    {
+      "id": "f_c3_rules_01",
+      "block": "contest3",
+      "trigger": "onRules",
+      "text": "На ответ — одна минута. Можно завершить досрочно. Оценка: четыре балла — верно; ноль — неверно или ответа нет.",
+      "approved": false,
+      "words": 19,
+      "duration_sec": 11
+    },
+    {
+      "id": "f_c3_start",
+      "block": "contest3",
+      "trigger": "onStart",
+      "text": "Три. Два. Один. Старт!",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c3_results_01",
+      "block": "contest3",
+      "trigger": "onResults",
+      "text": "Результаты обработаны. Внимание на бортовой журнал.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c3_results_02",
+      "block": "contest3",
+      "trigger": "onResults",
+      "text": "Первый раунд завершён. Бортовой компьютер подводит итоги.",
+      "approved": false,
+      "words": 7,
+      "duration_sec": 4
+    },
+    {
+      "id": "f_swoyak_intro",
+      "block": "swoyak",
+      "trigger": "onRules",
+      "text": "Четвёртый этап — «Свояк». Он сложнее: здесь нужны не только знания, но и стратегия.",
+      "approved": false,
+      "words": 14,
+      "duration_sec": 8
+    },
+    {
+      "id": "f_swoyak_rules_01",
+      "block": "swoyak",
+      "trigger": "onRules",
+      "text": "Пять категорий по пять вопросов. Стоимость — от десяти до пятидесяти очков. Время на размышление: десять или двадцать очков — десять секунд; тридцать — пятнадцать; сорок или пятьдесят — двадцать секунд.",
+      "approved": false,
+      "words": 31,
+      "duration_sec": 18
+    },
+    {
+      "id": "f_swoyak_rules_02",
+      "block": "swoyak",
+      "trigger": "onRules",
+      "text": "Первой выбирает команда с наименьшей дистанцией после первого раунда. Она выбирает категорию и вопрос. Вопрос видят все.",
+      "approved": false,
+      "words": 17,
+      "duration_sec": 10
+    },
+    {
+      "id": "f_swoyak_rules_03",
+      "block": "swoyak",
+      "trigger": "onRules",
+      "text": "Если ответ неверен, вопрос может перехватить другая команда. Для перехвата — пробел на компьютере. Если перехватившая отвечает верно, она получает стоимость вопроса и право выбора следующей категории.",
+      "approved": false,
+      "words": 27,
+      "duration_sec": 15
+    },
+    {
+      "id": "f_swoyak_rules_04",
+      "block": "swoyak",
+      "trigger": "onRules",
+      "text": "Если никто не ответил верно, право выбора — команде на предпоследнем месте. Частично верный ответ — ход остаётся за вами. В конце очки переводятся в баллы по местам: восемь, семь, шесть, пять, четыре, три, минус два, один.",
+      "approved": false,
+      "words": 37,
+      "duration_sec": 21
+    },
+    {
+      "id": "f_swoyak_categories",
+      "block": "swoyak",
+      "trigger": "onCategories",
+      "text": "Ознакомьтесь с категориями.",
+      "approved": false,
+      "words": 3,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_swoyak_choose",
+      "block": "swoyak",
+      "trigger": "onChoose",
+      "text": "Категорию выбирает команда",
+      "note": "Далее — имя экипажа",
+      "approved": false,
+      "words": 3,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_swoyak_answer",
+      "block": "swoyak",
+      "trigger": "onAnswer",
+      "text": "Отвечает команда",
+      "note": "Далее — имя экипажа",
+      "approved": false,
+      "words": 2,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_swoyak_intercept",
+      "block": "swoyak",
+      "trigger": "onIntercept",
+      "text": "Ответ неверен. Ход перехватила команда",
+      "note": "Далее — имя экипажа",
+      "approved": false,
+      "words": 5,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_swoyak_partial",
+      "block": "swoyak",
+      "trigger": "onPartial",
+      "text": "Частично верный ответ. Ход остаётся за вами — выбирайте следующую категорию.",
+      "approved": false,
+      "words": 11,
+      "duration_sec": 6
+    },
+    {
+      "id": "f_swoyak_end",
+      "block": "swoyak",
+      "trigger": "onEnd",
+      "text": "Время. Четвёртый этап завершён. Бортовой компьютер обрабатывает результаты.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_swoyak_results",
+      "block": "swoyak",
+      "trigger": "onResults",
+      "text": "Результаты обработаны. Внимание на бортовой журнал.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_next_45_01",
+      "block": "transition",
+      "trigger": "onTransition",
+      "text": "Четвёртый этап завершён. Финальный рывок — пятый этап.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_c5_rules_01",
+      "block": "contest5",
+      "trigger": "onRules",
+      "text": "Вам покажут видео-вопрос: сцену, монолог или диалог. Нужно назвать патологию и причины, связанные с условиями службы.",
+      "approved": false,
+      "words": 16,
+      "duration_sec": 9
+    },
+    {
+      "id": "f_c5_rules_02",
+      "block": "contest5",
+      "trigger": "onRules",
+      "text": "На ответ — три минуты. Оценка — от пяти до нуля: диагноз, причины и связь с условиями.",
+      "approved": false,
+      "words": 17,
+      "duration_sec": 10
+    },
+    {
+      "id": "f_c5_start",
+      "block": "contest5",
+      "trigger": "onStart",
+      "text": "Три. Два. Один. Старт!",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_c5_results_01",
+      "block": "contest5",
+      "trigger": "onResults",
+      "text": "Пятый этап завершён. Бортовой компьютер обработал результаты. Внимание на бортовой журнал.",
+      "approved": false,
+      "words": 11,
+      "duration_sec": 6
+    },
+    {
+      "id": "f_team_pulsar",
+      "block": "teams",
+      "trigger": "onTeamIntro",
+      "text": "А теперь — внимание. Многие думают, что в космосе нет музыки. Но это не про экипаж «Пульсар». Они умеют играть на световом излучении, натягивать гамма-волны, как струны, и превращать бесконечность в концертный зал. По крайней мере, так показывает их телеметрия.",
+      "approved": false,
+      "words": 40,
+      "duration_sec": 23
+    },
+    {
+      "id": "f_final_01",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Пятый этап завершён. Бортовой компьютер обработал результаты. Внимание на бортовой журнал.",
+      "approved": false,
+      "words": 11,
+      "duration_sec": 6
+    },
+    {
+      "id": "f_final_02",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Победитель олимпиады — экипаж",
+      "note": "Далее — имя экипажа",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_final_second",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Второе место — экипаж",
+      "note": "Далее — имя экипажа",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_final_third",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Третье место — экипаж",
+      "note": "Далее — имя экипажа",
+      "approved": false,
+      "words": 4,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_final_04",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Всем экипажам — грамоты за участие.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_final_05",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Спасибо за полёт. Вы прошли отбор и дошли до финала.",
+      "approved": false,
+      "words": 10,
+      "duration_sec": 6
+    },
+    {
+      "id": "f_final_06",
+      "block": "final",
+      "trigger": "onFinal",
+      "text": "Передаю слово преподавателю, который открывал олимпиаду.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_short_fact_01",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Павлов получил Нобелевскую премию за физиологию пищеварения, а не за условные рефлексы.",
+      "approved": false,
+      "words": 12,
+      "duration_sec": 7
+    },
+    {
+      "id": "f_short_fact_02",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Мечников открыл фагоцитоз, наблюдая за личинками морской звезды.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_short_fact_03",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Пирогов впервые применил эфирный наркоз в полевых условиях.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_short_fact_04",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Военно-медицинская академия ведёт историю с 1798 года.",
+      "approved": false,
+      "words": 7,
+      "duration_sec": 4
+    },
+    {
+      "id": "f_short_fact_05",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Ландштейнер описал группы крови в 1901 году.",
+      "approved": false,
+      "words": 7,
+      "duration_sec": 4
+    },
+    {
+      "id": "f_short_fact_06",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Дженнер предложил вакцинацию против оспы в 1796 году.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    },
+    {
+      "id": "f_short_fact_07",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Лаэннек изобрёл стетоскоп в 1816 году.",
+      "approved": false,
+      "words": 6,
+      "duration_sec": 3
+    },
+    {
+      "id": "f_short_fact_08",
+      "block": "facts",
+      "trigger": "onFact",
+      "text": "Эйнтховен записал первую практическую ЭКГ в 1903 году.",
+      "approved": false,
+      "words": 8,
+      "duration_sec": 5
+    }
+  ]
+}
