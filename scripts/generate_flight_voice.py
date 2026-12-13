@@ -44,7 +44,7 @@ RATE = "+0%"
 PITCH = "-8Hz"
 VOLUME = "+0%"
 WHISPER_VOLUME = "-12%"
-PAUSE_AFTER_MAIN = 0.25
+PAUSE_AFTER_MAIN = 2.0
 
 
 def load_done():
@@ -275,28 +275,23 @@ def write_player(items):
             )
 
     html = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<title>Орион · озвучка полного банка</title>
+<title>Орион · реплики для IT-специалиста</title>
 <style>
 :root{{--bg:#03060d;--panel:#0c1626;--line:#26344d;--gold:#e8b85c;--cyan:#7ad8e8;--text:#eef3fb;--muted:#9aa8bf}}
 *{{box-sizing:border-box}} body{{margin:0;background:radial-gradient(900px 600px at 70% 0%,#0c1b2f,#03060d 60%);color:var(--text);font:15px/1.5 "Noto Sans",Arial,sans-serif}}
 .wrap{{max-width:1100px;margin:0 auto;padding:36px 24px 100px}}
 h1{{font:700 34px/1.1 Montserrat,Arial;margin:0 0 8px}} h2{{font:700 22px/1.2 Montserrat,Arial;margin:34px 0 10px;color:var(--gold)}}
-p{{color:var(--muted)}} .note{{border-left:3px solid var(--gold);background:rgba(232,184,92,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;color:#d9e2f0}}
+p{{color:var(--muted)}} a{{color:var(--cyan)}} .links{{font-size:13px}} .note{{border-left:3px solid var(--gold);background:rgba(232,184,92,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;color:#d9e2f0}}
 button{{background:var(--gold);color:#1a1205;border:0;border-radius:10px;padding:10px 16px;font:700 13px Montserrat,Arial;cursor:pointer}}
 .cue{{background:linear-gradient(180deg,rgba(13,24,42,.95),rgba(7,14,27,.9));border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}}
 .cid{{font:600 10px "Noto Sans Mono",monospace;letter-spacing:.12em;color:var(--cyan)}} .text{{margin:6px 0 10px;font-size:14px}}
 audio{{width:100%;filter:invert(.92) hue-rotate(180deg)}} .split{{margin-top:8px;display:grid;grid-template-columns:60px 1fr;gap:8px;align-items:center}} .split span{{font:600 9px "Noto Sans Mono",monospace;color:var(--muted)}}
 </style></head><body><div class="wrap">
-<h1>Орион · озвучка</h1>
-<p>Прямой Edge TTS Dmitry, pitch −8 Гц, rate +0%, без time-stretch. Файлы — в <code>voiceover/flight/audio</code>.</p>
-<div class="note">Готово {len(items)} из {len(data["script"])}. Остальные догружаются в фоне — обновите страницу, чтобы увидеть новые реплики. Кнопка ниже играет всё, что уже готово, подряд.</div>
-<button id="playall">Включить всё подряд</button>
+<h1>Орион · реплики для IT-специалиста</h1>
+<p>Прямой Edge TTS Dmitry, pitch −8 Гц, rate +0%, без time-stretch. Всего реплик: {len(data["script"])}. Готово файлов: {len(items)}.</p>
+<div class="note"><b>Автовоспроизведения нет.</b> Каждая реплика запускается только кнопкой play. Следующая реплика сама не включается. Для жюри есть общий файл и отдельные <code>main</code> / <code>whisper</code>.</div>
+<p class="links">Файлы для интеграции: <a href="manifest.csv">manifest.csv</a> · <a href="texts.md">texts.md</a> · <a href="integration.md">integration.md</a></p>
 {''.join(rows)}
-<script>
-const audios=[...document.querySelectorAll('audio')]; let i=0;
-audios.forEach(a=>a.addEventListener('ended',()=>{{i++; if(i<audios.length) audios[i].play();}}));
-document.getElementById('playall').onclick=()=>{{audios.forEach(a=>a.pause()); i=0; audios[0].play();}};
-</script>
 </div></body></html>"""
     PLAYER.write_text(html, encoding="utf-8")
 

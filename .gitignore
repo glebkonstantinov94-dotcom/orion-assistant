@@ -23,3 +23,7 @@ voiceover/approved-dmitry-raw/.interludes-done.json
 voiceover/flight/audio/_work/
 voiceover/flight/.done.json
 voiceover/flight/patient.log
+
+# Орион · сборка для передачи и тестовые превью
+voiceover/flight/package/
+voiceover/flight/preview/
